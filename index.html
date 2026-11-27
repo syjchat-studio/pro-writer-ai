@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProWriter AI — 변호사 홍보글, 카드 하나로 3채널</title>
+<style>
+  :root{
+    --ink:#12161f; --ink-2:#4a5263; --ink-3:#7a8296;
+    --paper:#f7f5f0; --card:#ffffff; --line:#e5e1d8; --line-soft:#efede6;
+    --navy:#0d2c4f; --navy-2:#15406c; --gold:#a97b28; --gold-soft:#f6efdf;
+    --danger:#b3261e; --danger-soft:#fdecea;
+    --warn:#9a6a10; --warn-soft:#fdf4e3;
+    --ok:#1c6b47; --ok-soft:#e8f4ee;
+    --shadow:0 1px 2px rgba(18,22,31,.04), 0 12px 28px -18px rgba(18,22,31,.28);
+    --serif:"Noto Serif KR","Nanum Myeongjo",Georgia,"Times New Roman",serif;
+    --sans:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:var(--sans); color:var(--ink); background:var(--paper);
+    -webkit-font-smoothing:antialiased; line-height:1.6; word-break:keep-all;
+    background-image:radial-gradient(1000px 460px at 80% -10%, #eef3f8 0%, rgba(247,245,240,0) 60%),
+                     radial-gradient(700px 380px at 0% 0%, #f6efe2 0%, rgba(247,245,240,0) 55%);
+    background-repeat:no-repeat;
+  }
+  h1,h2,h3,h4{font-family:var(--serif); font-weight:600; letter-spacing:-.01em; margin:0}
+  p{margin:0}
+  button{font-family:inherit}
+  a{color:inherit}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:40; backdrop-filter:saturate(1.4) blur(10px);
+    background:rgba(247,245,240,.88); border-bottom:1px solid var(--line);
+  }
+  .topbar-in{max-width:1560px; margin:0 auto; height:66px; padding:0 26px; display:flex; align-items:center; gap:16px}
+  .brand{display:flex; align-items:center; gap:10px; text-decoration:none; flex:0 0 auto}
+  .brand-mark{
+    width:34px;height:34px;border-radius:9px;background:linear-gradient(160deg,var(--navy),#1b4d80);
+    color:#fff; display:grid; place-items:center; font-family:var(--serif); font-size:17px; letter-spacing:.02em;
+    box-shadow:0 6px 14px -8px rgba(13,44,79,.9);
+  }
+  .brand-name{font-family:var(--serif); font-size:18px; letter-spacing:-.01em}
+  .brand-sub{display:block; font-size:10.5px; color:var(--ink-3); letter-spacing:.14em; text-transform:uppercase; margin-top:-2px}
+
+  .mode-switch{display:flex; align-items:center; gap:7px; margin-left:6px}
+  .mode-on{
+    display:inline-flex; align-items:center; gap:7px; background:#fff; border:1px solid var(--line);
+    color:var(--navy); font-size:13.5px; font-weight:700; padding:7px 13px; border-radius:10px;
+    box-shadow:0 1px 2px rgba(18,22,31,.06);
+  }
+  .mode-soon{
+    display:inline-flex; align-items:center; gap:6px; font-size:11.5px; color:#8b8574;
+    background:rgba(241,238,230,.7); border:1px dashed #ddd7c8; padding:5px 9px; border-radius:999px;
+  }
+  .mode-soon em{font-style:normal; font-size:10px; font-weight:700; color:#8b8574; background:#fff; border:1px solid var(--line); border-radius:4px; padding:1px 5px}
+
+  .top-spacer{flex:1}
+  .profile-chip{
+    display:none; align-items:center; gap:8px; font-size:12.5px; color:var(--ink-2);
+    background:#fff; border:1px solid var(--line); border-radius:999px; padding:6px 12px; cursor:pointer;
+    transition:.15s; max-width:100%;
+  }
+  .profile-chip.show{display:inline-flex}
+  .profile-chip:hover{border-color:#cfc9bb; background:#fffdf8}
+  .profile-chip .pc-label{font-size:10.5px; letter-spacing:.03em; color:var(--ink-3); white-space:nowrap}
+  .profile-chip b{color:var(--ink); font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .profile-chip .pc-edit{color:var(--gold); font-size:12px}
+  .credit-chip{
+    display:flex; align-items:center; gap:9px; font-size:12.5px; color:var(--ink-2);
+    background:#fff; border:1px solid var(--line); border-radius:999px; padding:6px 6px 6px 13px; white-space:nowrap;
+  }
+  .credit-chip b{color:var(--navy); font-variant-numeric:tabular-nums}
+  .btn{
+    border:1px solid var(--line); background:#fff; color:var(--ink); font-size:13.5px; font-weight:600;
+    padding:9px 15px; border-radius:10px; cursor:pointer; transition:.15s; display:inline-flex; align-items:center; gap:7px;
+  }
+  .btn:hover{border-color:#cfc9bb; transform:translateY(-1px)}
+  .btn:active{transform:none}
+  .btn-primary{background:var(--navy); border-color:var(--navy); color:#fff}
+  .btn-primary:hover{background:var(--navy-2); border-color:var(--navy-2)}
+  .btn-gold{background:var(--gold); border-color:var(--gold); color:#fff}
+  .btn-gold:hover{filter:brightness(1.05)}
+  .btn-sm{padding:6px 11px; font-size:12px; border-radius:8px}
+  .btn-ghost{background:transparent; border-color:transparent; color:var(--ink-2)}
+  .btn-ghost:hover{background:#f1eee6; border-color:transparent}
+  .btn:disabled{opacity:.45; cursor:not-allowed; transform:none}
+
+  /* ---------- hero ---------- */
+  .wrap{max-width:1560px; margin:0 auto; padding:0 26px}
+  .hero{padding:26px 0 22px}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px; font-size:11.5px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--gold); font-weight:700; margin-bottom:12px;
+  }
+  .eyebrow::before{content:""; width:22px; height:1px; background:var(--gold)}
+  .hero h1{font-size:clamp(27px,2.7vw,38px); line-height:1.28; letter-spacing:-.025em}
+  .hero h1 em{font-style:normal; color:var(--navy); border-bottom:3px solid var(--gold-soft); box-shadow:inset 0 -10px 0 var(--gold-soft)}
+  .hero p.lead{margin-top:13px; font-size:14px; color:var(--ink-2); max-width:820px; line-height:1.75}
+  .hero p.lead b{color:var(--ink); font-weight:650}
+  .flow{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
+  .flow-item{
+    display:flex; align-items:center; gap:8px; background:#fff; border:1px solid var(--line);
+    border-radius:10px; padding:8px 12px; font-size:12.5px; color:var(--ink-2);
+  }
+  .flow-item b{color:var(--ink); font-weight:650}
+  .flow-n{
+    width:20px;height:20px;border-radius:50%;background:var(--navy);color:#fff;font-size:10.5px;
+    display:grid;place-items:center;font-weight:700;flex:0 0 auto;font-variant-numeric:tabular-nums;
+  }
+  .flow-item.gold .flow-n{background:var(--gold)}
+
+  /* ---------- app ---------- */
+  .app{display:grid; grid-template-columns:344px minmax(0,1fr) 372px; gap:18px; align-items:start; padding-bottom:10px}
+  .panel{background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow)}
+  .panel-h{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px 17px; border-bottom:1px solid var(--line-soft)}
+  .panel-h h3{font-size:14.5px; letter-spacing:-.01em}
+  .panel-h .hint{font-size:10.5px; color:var(--ink-3); white-space:nowrap}
+
+  /* side: recommended topics */
+  .filter-row{display:flex; gap:5px; flex-wrap:wrap; padding:10px 14px 2px}
+  .filter{
+    border:1px solid var(--line); background:#fff; color:var(--ink-2); font-size:11.5px; font-weight:650;
+    padding:5px 10px; border-radius:999px; cursor:pointer; transition:.14s;
+  }
+  .filter:hover{border-color:#cfc9bb}
+  .filter[aria-pressed="true"]{background:var(--navy); border-color:var(--navy); color:#fff}
+  .topic-list{display:flex; flex-direction:column; gap:7px; padding:9px 14px 2px}
+  .topic-card{
+    text-align:left; border:1px solid var(--line); background:#fdfcf9; border-radius:12px; padding:10px 11px;
+    cursor:pointer; display:flex; flex-direction:column; gap:5px; transition:.15s; font-family:inherit; width:100%;
+  }
+  .topic-card:hover{border-color:var(--navy); background:#fff; box-shadow:0 8px 20px -16px rgba(13,44,79,.9); transform:translateY(-1px)}
+  .topic-card:active{transform:none}
+  .topic-card .tc-top{display:flex; align-items:center; gap:5px; flex-wrap:wrap}
+  .tc-field{font-size:10px; font-weight:700; color:var(--navy); background:#eaf0f7; border-radius:5px; padding:2px 6px}
+  .tc-demand{font-size:10px; font-weight:700; color:var(--gold); background:var(--gold-soft); border-radius:5px; padding:2px 6px}
+  .topic-card h4{font-size:13.5px; line-height:1.42; letter-spacing:-.01em}
+  .topic-card .tc-why{font-size:10.5px; color:var(--ink-3); line-height:1.5}
+  .topic-card .tc-foot{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:1px}
+  .tc-kw{display:flex; gap:4px; flex-wrap:wrap; min-width:0}
+  .tc-kw span{font-size:9.5px; color:var(--ink-3); background:#f4f1ea; border-radius:4px; padding:1px 5px; white-space:nowrap}
+  .tc-go{font-size:10.5px; font-weight:700; color:var(--navy); white-space:nowrap}
+
+  .oneline{border-top:1px solid var(--line-soft); margin:10px 14px 0; padding:13px 0 16px; display:flex; flex-direction:column; gap:8px}
+  .oneline-h{display:flex; align-items:baseline; justify-content:space-between; gap:8px}
+  .oneline-h b{font-size:12.5px}
+  .oneline-h span{font-size:10px; color:var(--ink-3)}
+  .oneline-form{display:flex; gap:6px}
+  .oneline-input{
+    flex:1; min-width:0; border:1px solid var(--line); background:#fdfcf9; border-radius:10px; padding:10px 11px;
+    font-size:12.5px; color:var(--ink); font-family:inherit; transition:.15s;
+  }
+  .oneline-input::placeholder{color:#a7adba}
+  .oneline-input:focus{outline:none; border-color:var(--navy); background:#fff; box-shadow:0 0 0 3px rgba(13,44,79,.08)}
+  .oneline-btn{
+    flex:0 0 auto; width:42px; border-radius:10px; border:1px solid var(--navy); background:var(--navy); color:#fff;
+    font-size:15px; cursor:pointer; transition:.15s;
+  }
+  .oneline-btn:hover{background:var(--navy-2)}
+  .examples{display:flex; flex-wrap:wrap; gap:5px}
+  .ex{
+    font-size:10.5px; color:var(--ink-2); background:#fff; border:1px solid var(--line); border-radius:999px;
+    padding:4px 9px; cursor:pointer; transition:.14s; font-family:inherit;
+  }
+  .ex:hover{border-color:var(--navy); color:var(--navy)}
+  .note{font-size:10.5px; color:var(--ink-3); line-height:1.55}
+
+  /* result */
+  .result-panel{min-height:660px; display:flex; flex-direction:column}
+  .result-head{padding:11px 16px; border-bottom:1px solid var(--line-soft); display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .ch-tabs{display:flex; gap:3px; background:#f1eee6; padding:3px; border-radius:10px; flex-wrap:wrap}
+  .ch-tab{
+    border:0; background:transparent; color:var(--ink-2); font-size:12.5px; font-weight:650;
+    padding:7px 11px; border-radius:8px; cursor:pointer; transition:.14s; white-space:nowrap;
+  }
+  .ch-tab:hover{color:var(--ink)}
+  .ch-tab[aria-selected="true"]{background:#fff; color:var(--navy); box-shadow:0 1px 2px rgba(18,22,31,.08), 0 4px 10px -9px rgba(18,22,31,.5)}
+  .gen-chip{font-size:10px; font-weight:700; color:var(--ok); background:var(--ok-soft); border-radius:5px; padding:3px 7px; white-space:nowrap}
+  .result-sub{
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:8px 18px; border-bottom:1px solid var(--line-soft);
+    background:#fcfbf7; font-size:11px; color:var(--ink-3);
+  }
+  .result-sub b{color:var(--ink-2); font-weight:650}
+  .mode-tag{font-size:10.5px; font-weight:700; letter-spacing:.02em; color:var(--navy); background:#eaf0f7; border-radius:5px; padding:3px 7px}
+  .sample-tag{font-size:10.5px; color:var(--warn); background:var(--warn-soft); border-radius:5px; padding:3px 7px; font-weight:700}
+  .result-body{padding:24px 30px 30px; position:relative; flex:1}
+  .result-body.is-loading .doc{opacity:.18; filter:blur(2px)}
+  .gen-overlay{
+    position:absolute; inset:0; display:none; place-items:center; text-align:center;
+    background:rgba(252,251,247,.55); border-radius:0 0 16px 16px; z-index:5;
+  }
+  .gen-overlay.on{display:grid}
+  .gen-overlay .spin{
+    width:34px;height:34px;border-radius:50%;border:2px solid #dfe6ef;border-top-color:var(--navy);
+    margin:0 auto 12px; animation:spin .8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .gen-overlay b{display:block; font-size:13.5px; color:var(--navy)}
+  .gen-overlay span{display:block; font-size:11px; color:var(--ink-3); margin-top:4px}
+  .doc{max-width:700px; margin:0 auto}
+  .doc-title{font-size:12px; color:var(--ink-3); letter-spacing:.02em; margin-bottom:9px}
+  .title-opts{display:flex; flex-direction:column; gap:7px; margin-bottom:20px}
+  .title-opt{
+    text-align:left; border:1px solid var(--line); background:#fdfcf9; border-radius:11px; padding:10px 12px;
+    cursor:pointer; display:flex; gap:10px; align-items:flex-start; transition:.14s; font-family:var(--serif);
+    font-size:15px; line-height:1.45; color:var(--ink);
+  }
+  .title-opt:hover{border-color:#cfc9bb; background:#fff}
+  .title-opt[data-active="true"]{border-color:var(--navy); background:#fff; box-shadow:0 0 0 3px rgba(13,44,79,.07)}
+  .title-opt .num{flex:0 0 auto; font-family:var(--sans); font-size:10.5px; font-weight:800; color:var(--gold); margin-top:4px; letter-spacing:.06em}
+  .doc h2{font-size:18.5px; margin:24px 0 8px; padding-bottom:7px; border-bottom:1px solid var(--line-soft); letter-spacing:-.02em}
+  .doc h2:first-of-type{margin-top:4px}
+  .doc p{font-size:14px; line-height:1.85; color:#2b3242; margin:8px 0}
+  .doc ul,.doc ol{margin:8px 0; padding-left:20px}
+  .doc li{font-size:14px; line-height:1.8; color:#2b3242; margin:4px 0}
+  .doc blockquote{margin:13px 0; padding:11px 15px; background:#f9f7f1; border-left:3px solid var(--gold); border-radius:0 8px 8px 0; font-size:12.5px; color:#5c5544; line-height:1.7}
+  .doc .cta{background:#f3f6fa; border:1px solid #dde6ef; border-radius:11px; padding:13px 15px; margin:15px 0; font-size:13px; color:#23405f; white-space:pre-line}
+  .doc .meta{margin-top:24px; padding-top:13px; border-top:1px solid var(--line); font-size:11px; color:var(--ink-3); line-height:1.8; white-space:pre-line}
+  .meta-action{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:12px; padding:12px 14px; background:#f3f6fa; border:1px solid #dde6ef; border-radius:11px}
+  .meta-action span{font-size:11px; color:#5c6b7d; line-height:1.5}
+  .meta-action .btn{flex:0 0 auto}
+  .step-badge{font-size:10px; font-weight:800; letter-spacing:.08em; color:var(--gold); background:var(--gold-soft); border-radius:5px; padding:3px 7px; display:inline-block; margin-bottom:8px}
+  mark{background:#fdecea; color:#8f1d17; border-bottom:1px solid #e2a29c; padding:1px 2px; border-radius:3px; cursor:help}
+
+  /* cardnews / shorts */
+  .cards{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
+  .cn-card{border:1px solid var(--line); border-radius:12px; padding:14px; background:#fdfcf9; position:relative; min-height:158px; display:flex; flex-direction:column; gap:7px}
+  .cn-card .n{font-size:9.5px; font-weight:800; color:var(--gold); letter-spacing:.12em}
+  .cn-card h4{font-size:14.5px; line-height:1.4}
+  .cn-card p{font-size:11.5px; color:var(--ink-2); line-height:1.65}
+  .cn-card.cover{background:linear-gradient(165deg,var(--navy),#1d4b7a); border-color:var(--navy); color:#fff}
+  .cn-card.cover h4{color:#fff; font-size:17px}
+  .cn-card.cover p{color:#c9d8e7}
+  .cn-card.cover .n{color:#dcc08a}
+  .tags{display:flex; flex-wrap:wrap; gap:5px; margin-top:13px}
+  .tag{font-size:10.5px; color:var(--navy); background:#eef2f7; border-radius:5px; padding:3px 7px}
+  .scene{display:grid; grid-template-columns:58px 1fr; gap:13px; padding:12px 0; border-bottom:1px dashed var(--line)}
+  .scene .time{font-size:11.5px; font-weight:800; color:var(--gold); font-variant-numeric:tabular-nums; padding-top:2px}
+  .scene h4{font-size:13px; margin-bottom:4px}
+  .scene p{font-size:12.5px; color:var(--ink-2); line-height:1.7}
+
+  /* scan */
+  .scan-panel{position:sticky; top:84px; max-height:calc(100vh - 100px); display:flex; flex-direction:column; align-self:start}
+  .scan-body{padding:14px 16px; overflow:auto; display:flex; flex-direction:column; gap:12px; flex:1}
+  .pass-card{display:flex; gap:11px; align-items:flex-start; border:1px solid #cfe4d8; background:linear-gradient(180deg,#f2f9f5,#eaf5ee); border-radius:12px; padding:13px 14px}
+  .pass-ico{
+    width:29px;height:29px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;
+    font-size:14px;flex:0 0 auto;box-shadow:0 6px 12px -8px rgba(28,107,71,.9);
+  }
+  .pass-card b{display:block; font-size:13.5px; color:#14523a; font-family:var(--serif); letter-spacing:-.01em}
+  .pass-card span{display:block; font-size:10.5px; color:#2f6a4f; margin-top:3px; line-height:1.55}
+  .pass-card.warn{border-color:#f0d2c6; background:linear-gradient(180deg,#fdf3ee,#fdece6)}
+  .pass-card.warn .pass-ico{background:var(--danger); box-shadow:0 6px 12px -8px rgba(179,38,30,.9)}
+  .pass-card.warn b{color:#8f1d17}
+  .pass-card.warn span{color:#8a4a3f}
+  .stat-row{display:grid; grid-template-columns:repeat(3,1fr); gap:7px}
+  .stat{border:1px solid var(--line-soft); background:#fcfbf7; border-radius:9px; padding:8px 4px; text-align:center}
+  .stat b{display:block; font-size:15px; line-height:1.2; font-variant-numeric:tabular-nums; color:var(--navy)}
+  .stat b.bad{color:var(--danger)}
+  .stat span{font-size:9.5px; color:var(--ink-3)}
+  .rule-ver{display:flex; flex-wrap:wrap; gap:5px}
+  .rule-ver span{font-size:9.5px; color:var(--ink-3); background:#f6f4ee; border:1px solid var(--line-soft); border-radius:4px; padding:2px 6px}
+  .sec-label{display:flex; align-items:center; justify-content:space-between; font-size:11px; font-weight:700; color:var(--ink-2); letter-spacing:.02em}
+  .sec-label span{font-weight:500; color:var(--ink-3); font-size:10px}
+  .corr-list{display:flex; flex-direction:column; gap:9px}
+  .corr{border:1px solid var(--line); border-left:3px solid #9ec9b3; border-radius:9px; padding:10px 11px; background:#fff}
+  .corr.off{border-left-color:var(--danger); background:#fffafa}
+  .corr-top{display:flex; align-items:center; gap:6px; margin-bottom:6px; flex-wrap:wrap}
+  .ch-tag{font-size:9px; font-weight:800; letter-spacing:.03em; color:var(--ink-2); background:#f1eee6; border-radius:4px; padding:2px 5px}
+  .corr-top .basis{font-size:9.5px; color:var(--ink-3); font-variant-numeric:tabular-nums}
+  .corr-orig{
+    font-size:11.5px; color:#8f1d17; background:#fdecea; border-radius:5px; padding:5px 7px; line-height:1.55;
+    text-decoration:line-through; text-decoration-color:rgba(143,29,23,.35);
+  }
+  .corr.off .corr-orig{text-decoration:none}
+  .corr-arrow{font-size:9.5px; color:var(--ok); font-weight:700; margin:4px 0 4px 2px; letter-spacing:.02em}
+  .corr.off .corr-arrow{color:var(--danger)}
+  .corr-fix{font-size:11.5px; color:#1e5a3f; background:var(--ok-soft); border-radius:5px; padding:5px 7px; line-height:1.55}
+  .corr-btns{display:flex; gap:5px; margin-top:7px; flex-wrap:wrap}
+  .corr-btns button{
+    font-size:10px; color:var(--ink-2); background:#fdfcf9; border:1px solid var(--line); border-radius:6px;
+    padding:3px 8px; cursor:pointer; font-family:inherit; transition:.14s;
+  }
+  .corr-btns button:hover{border-color:#cfc9bb; color:var(--ink); background:#fff}
+  .corr-edit{
+    width:100%; border:1px solid var(--navy); border-radius:7px; padding:7px 8px; font-size:11.5px;
+    font-family:inherit; line-height:1.55; margin-top:7px; resize:vertical; min-height:58px; color:var(--ink);
+  }
+  .find-item{border:1px solid var(--line); border-left:3px solid var(--danger); border-radius:9px; padding:10px 11px; background:#fff}
+  .find-item q{display:block; font-size:11.5px; line-height:1.6; margin-bottom:5px; quotes:"“" "”"}
+  .find-item .why{font-size:10.5px; color:var(--ink-2); line-height:1.55}
+  .empty-ok{text-align:center; padding:18px 10px; color:var(--ok)}
+  .empty-ok .big{font-size:22px; margin-bottom:5px}
+  .empty-ok b{display:block; font-size:12.5px; margin-bottom:3px}
+  .empty-ok span{font-size:10.5px; color:var(--ink-2); line-height:1.6}
+  details.adv{border-top:1px solid var(--line-soft); padding-top:10px}
+  details.adv summary{font-size:10.5px; color:var(--ink-2); cursor:pointer; font-weight:650; list-style:none; display:flex; align-items:center; gap:6px}
+  details.adv summary::-webkit-details-marker{display:none}
+  details.adv summary::before{content:"+"; color:var(--gold); font-weight:700}
+  details.adv[open] summary::before{content:"–"}
+  details.adv .must{font-size:10px; color:var(--ink-3); line-height:1.7; white-space:pre-line; margin-top:8px; background:#fcfbf7; border:1px solid var(--line-soft); border-radius:8px; padding:9px 10px}
+  .disclaimer{font-size:10px; color:var(--ink-3); line-height:1.65; border-top:1px solid var(--line-soft); padding-top:10px}
+
+  /* sections */
+  .section{padding:50px 0 10px}
+  .section-head{max-width:680px; margin-bottom:22px}
+  .section-head h2{font-size:25px; letter-spacing:-.02em; margin-bottom:8px}
+  .section-head p{font-size:13.5px; color:var(--ink-2); line-height:1.75}
+  .grid-3{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px}
+  .feature{background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px}
+  .feature .ic{width:32px;height:32px;border-radius:9px;background:var(--gold-soft); display:grid; place-items:center; margin-bottom:12px; font-size:15px}
+  .feature h4{font-size:15px; margin-bottom:7px}
+  .feature p{font-size:12.5px; color:var(--ink-2); line-height:1.75}
+  .feature .k{display:inline-block; margin-top:10px; font-size:10.5px; color:var(--gold); font-weight:700; letter-spacing:.03em}
+
+  .plans{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px}
+  .plan{background:#fff; border:1px solid var(--line); border-radius:16px; padding:22px; display:flex; flex-direction:column; gap:12px}
+  .plan.hot{border-color:var(--navy); box-shadow:0 0 0 3px rgba(13,44,79,.06), var(--shadow); position:relative}
+  .plan.hot::after{content:"가장 많이 선택"; position:absolute; top:-10px; right:16px; background:var(--navy); color:#fff; font-size:10px; padding:3px 8px; border-radius:5px; letter-spacing:.02em}
+  .plan h4{font-size:14px; color:var(--ink-2); font-family:var(--sans); font-weight:700; letter-spacing:.02em}
+  .price{font-family:var(--serif); font-size:30px; letter-spacing:-.02em; line-height:1}
+  .price small{font-family:var(--sans); font-size:12px; color:var(--ink-3); font-weight:500; letter-spacing:0}
+  .per{font-size:11.5px; color:var(--gold); font-weight:700}
+  .plan ul{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:7px}
+  .plan li{font-size:12.5px; color:var(--ink-2); display:flex; gap:7px; line-height:1.55}
+  .plan li::before{content:"✓"; color:var(--ok); font-weight:800; font-size:11px; margin-top:2px}
+  .anchor{background:#f3f1ea; border-radius:12px; padding:14px 16px; font-size:12px; color:var(--ink-2); line-height:1.8; margin-top:16px}
+  .anchor b{color:var(--ink)}
+
+  .faq{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .qa{background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 18px}
+  .qa b{display:block; font-size:13px; margin-bottom:6px}
+  .qa p{font-size:12.5px; color:var(--ink-2); line-height:1.7}
+  footer{border-top:1px solid var(--line); margin-top:52px; padding:26px 0 46px}
+  .foot{display:flex; justify-content:space-between; gap:24px; flex-wrap:wrap; font-size:11px; color:var(--ink-3); line-height:1.8}
+  .foot b{color:var(--ink-2); font-size:11.5px; display:block; margin-bottom:4px}
+
+  /* modal */
+  .overlay{position:fixed; inset:0; background:rgba(18,22,31,.45); backdrop-filter:blur(3px); display:none; place-items:center; z-index:80; padding:20px}
+  .overlay.open{display:grid}
+  .modal{background:#fff; border-radius:18px; max-width:620px; width:100%; padding:26px; box-shadow:0 30px 60px -20px rgba(0,0,0,.4); max-height:88vh; overflow:auto}
+  .modal h3{font-size:21px; margin-bottom:5px}
+  .modal .sub{font-size:12.5px; color:var(--ink-2); margin-bottom:18px; line-height:1.7}
+  .modal-plans{display:grid; grid-template-columns:repeat(3,1fr); gap:10px}
+  .mp{border:1px solid var(--line); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:7px}
+  .mp.hot{border-color:var(--navy); background:#fbfcfe}
+  .mp b{font-size:12.5px}
+  .mp .p{font-family:var(--serif); font-size:20px}
+  .mp small{font-size:10.5px; color:var(--ink-3)}
+  .modal-foot{display:flex; justify-content:space-between; align-items:center; margin-top:18px; gap:10px; flex-wrap:wrap}
+  .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .form-grid .full{grid-column:1 / -1}
+  .field label{display:block; font-size:11.5px; font-weight:650; color:var(--ink-2); margin-bottom:5px}
+  .input{
+    width:100%; border:1px solid var(--line); background:#fdfcf9; border-radius:10px;
+    padding:9px 11px; font-size:13px; color:var(--ink); font-family:inherit; transition:.15s;
+  }
+  .input:focus{outline:none; border-color:var(--navy); background:#fff; box-shadow:0 0 0 3px rgba(13,44,79,.08)}
+  .toast{
+    position:fixed; left:50%; bottom:28px; transform:translate(-50%,20px); background:var(--ink); color:#fff;
+    font-size:12.5px; padding:11px 18px; border-radius:10px; opacity:0; pointer-events:none; transition:.25s; z-index:100;
+    box-shadow:0 12px 30px -12px rgba(0,0,0,.5); max-width:calc(100vw - 40px); text-align:center;
+  }
+  .toast.show{opacity:1; transform:translate(-50%,0)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+  @media (max-width:1320px){
+    .app{grid-template-columns:320px minmax(0,1fr)}
+    .scan-panel{grid-column:1 / -1; position:static; max-height:none}
+    .scan-body{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start}
+    .scan-body > .pass-card,.scan-body > .stat-row,.scan-body > .rule-ver,.scan-body > .sec-label,.scan-body > .corr-list,.scan-body > .disclaimer,.scan-body > details{grid-column:1 / -1}
+  }
+  @media (max-width:1080px){
+    .profile-chip .pc-label{display:none}
+  }
+  @media (max-width:960px){
+    .hero h1{font-size:26px; line-height:1.32}
+    .brand-sub{display:none}
+    .topbar-in{height:auto; padding:9px 16px; flex-wrap:wrap; gap:8px}
+    .mode-switch{margin-left:0; order:3; width:100%; gap:5px; margin-top:2px}
+    .mode-soon{display:none}
+    .mode-on{font-size:12.5px; padding:6px 11px}
+    .profile-chip{order:2; margin-left:auto; font-size:11.5px; padding:5px 10px}
+    .credit-chip{order:1; font-size:11.5px; padding:4px 4px 4px 10px; margin-left:auto}
+    .hero{padding:20px 0 18px}
+    .flow-item{font-size:11.5px; padding:7px 10px}
+    .credit-chip > span{font-size:0}
+    .credit-chip > span b{font-size:12px}
+    .credit-chip > span b::after{content:'건'; font-size:10px; margin-left:1px}
+    .credit-chip{padding:4px 4px 4px 10px}
+    .app{grid-template-columns:1fr}
+    .result-body{padding:18px 16px}
+    .scan-body{display:flex}
+    .grid-3,.plans,.faq{grid-template-columns:1fr}
+    .wrap{padding:0 16px}
+    .cards{grid-template-columns:1fr}
+    .modal-plans{grid-template-columns:1fr}
+    .form-grid{grid-template-columns:1fr}
+    .result-head{padding:10px 12px}
+    .ch-tab{font-size:11.5px; padding:6px 9px}
+    .gen-chip{font-size:9.5px}
+  }
+  @media (max-width:640px){
+    .flow{gap:5px}
+    .flow-item{font-size:10.5px; padding:6px 9px}
+    .flow-n{width:16px; height:16px; font-size:9px}
+    .hero h1{font-size:23px}
+    .hero p.lead{font-size:13px}
+    .modal-foot{flex-direction:column; align-items:stretch; gap:10px}
+    .modal-foot > div{display:flex; gap:7px}
+    .modal-foot .btn{flex:1; justify-content:center}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#top">
+      <span class="brand-mark">P</span>
+      <span>
+        <span class="brand-name">ProWriter AI</span>
+        <span class="brand-sub">Professional Content Studio</span>
+      </span>
+    </a>
+    <div class="mode-switch" role="group" aria-label="전문직 모드">
+      <span class="mode-on">⚖️ 변호사</span>
+      <span class="mode-soon" title="변호사 모드부터 출시합니다">🩺 의사·세무사 <em>준비 중</em></span>
+    </div>
+    <span class="top-spacer"></span>
+    <button class="profile-chip" id="profileChip" type="button" title="저장된 사무소 정보 수정">
+      <span class="pc-label">내 사무소 정보</span>
+      <b id="profileChipText"></b>
+      <span class="pc-edit">✎</span>
+    </button>
+    <div class="credit-chip" id="creditChip">
+      <span>잔여 크레딧 <b id="creditNum">2</b>건</span>
+      <button class="btn btn-gold btn-sm" id="chargeBtn" type="button">크레딧 충전</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<div class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow">Zero-Input · 변호사 모드</div>
+    <h1>칸 채우지 마세요. <em>카드 하나</em> 고르면 3채널이 나옵니다.</h1>
+    <p class="lead">AI가 이번 주 상담이 많은 주제를 골라 <b>핵심 쟁점·글 구조·법리 포인트</b>까지 채워 둡니다.
+      광고규정에 걸리는 문구는 생성 단계에서 <b>안전 문구로 자동 교정</b>되고, 사무소 정보는 <b>복사 직전에 한 번만</b> 묻습니다.</p>
+    <div class="flow">
+      <div class="flow-item gold"><span class="flow-n">1</span><span>추천 글감 <b>클릭 1번</b> (또는 한 줄 메모) → 결과 먼저</span></div>
+      <div class="flow-item"><span class="flow-n">2</span><span>블로그·카드뉴스·쇼츠 <b>동시 생성</b> · 크레딧 1회</span></div>
+      <div class="flow-item"><span class="flow-n">3</span><span>복사할 때 <b>사무소 정보 한 번</b> — 이후 자동</span></div>
+    </div>
+  </section>
+
+  <section class="app" aria-label="생성 데모">
+
+    <!-- ============ SIDE : 추천 글감 + 한 줄 입력 ============ -->
+    <div class="panel side-panel">
+      <div class="panel-h">
+        <h3>AI가 골라준 이번 주 추천 글감</h3>
+        <span class="hint">매주 갱신</span>
+      </div>
+      <div class="filter-row" id="filterRow" role="group" aria-label="분야 필터">
+        <button class="filter" type="button" data-field="전체" aria-pressed="true">전체</button>
+        <button class="filter" type="button" data-field="형사" aria-pressed="false">형사</button>
+        <button class="filter" type="button" data-field="이혼·가사" aria-pressed="false">이혼·가사</button>
+        <button class="filter" type="button" data-field="부동산" aria-pressed="false">부동산</button>
+        <button class="filter" type="button" data-field="기업·노무" aria-pressed="false">기업·노무</button>
+      </div>
+      <div class="topic-list" id="topicList"></div>
+
+      <div class="oneline">
+        <div class="oneline-h">
+          <b>한 줄만 던지고 맡기기</b>
+          <span>나머지는 AI가</span>
+        </div>
+        <form class="oneline-form" id="onelineForm" autocomplete="off">
+          <input class="oneline-input" id="onelineInput" type="text"
+                 placeholder="예: 전세사기 임차권등기명령 질문 많음" aria-label="한 줄 메모로 생성">
+          <button class="oneline-btn" type="submit" title="생성" aria-label="생성">→</button>
+        </form>
+        <div class="examples" id="exampleRow">
+          <button class="ex" type="button" data-ex="전세사기 임차권등기명령 질문 많음">전세사기 임차권등기명령 질문 많음</button>
+          <button class="ex" type="button" data-ex="부당해고 구제신청 기한 문의">부당해고 구제신청 기한</button>
+          <button class="ex" type="button" data-ex="양육비 안 주는 경우 어떻게 하나">양육비 미지급</button>
+        </div>
+        <p class="note">한 줄에서 분야·쟁점을 읽어 자동으로 채웁니다 · 크레딧 1건에 3채널</p>
+      </div>
+    </div>
+
+    <!-- ============ RESULT ============ -->
+    <div class="panel result-panel">
+      <div class="result-head">
+        <div class="ch-tabs" id="chTabs" role="tablist" aria-label="출력 채널">
+          <button class="ch-tab" type="button" role="tab" data-ch="blog" aria-selected="true">네이버 블로그</button>
+          <button class="ch-tab" type="button" role="tab" data-ch="card" aria-selected="false">인스타 카드뉴스</button>
+          <button class="ch-tab" type="button" role="tab" data-ch="shorts" aria-selected="false">쇼츠 대본</button>
+        </div>
+        <span class="top-spacer"></span>
+        <button class="btn btn-sm" id="regenBtn" type="button" title="같은 글감으로 다시 생성">↻ 다시 생성</button>
+        <button class="btn btn-sm btn-primary" id="copyBtn" type="button">⧉ 이 채널 복사</button>
+      </div>
+      <div class="result-sub">
+        <span class="mode-tag">변호사</span>
+        <span id="resultTopic">글감 —</span>
+        <span id="resultFill"></span>
+        <span class="gen-chip">3채널 동시 · 크레딧 1회</span>
+        <span class="top-spacer" style="flex:1"></span>
+        <span class="sample-tag" id="sampleTag">예시 결과</span>
+      </div>
+      <div class="result-body" id="resultBody">
+        <div class="doc" id="doc"></div>
+        <div class="gen-overlay" id="genOverlay">
+          <div>
+            <div class="spin"></div>
+            <b>AI가 쟁점을 채우고 3채널을 쓰는 중…</b>
+            <span>네이버 블로그 · 인스타 카드뉴스 · 쇼츠 대본</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ SCAN ============ -->
+    <aside class="panel scan-panel" aria-label="광고규정 안전 스캔">
+      <div class="panel-h">
+        <h3>광고규정 안전 스캔</h3>
+        <span class="hint">자동 교정 기본</span>
+      </div>
+      <div class="scan-body">
+        <div class="pass-card" id="passCard">
+          <div class="pass-ico" id="passIco">✓</div>
+          <div>
+            <b id="passTitle">최종 규정 통과</b>
+            <span id="passDesc">자동 교정 5건 · 필수 표시 자동 삽입</span>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><b id="statAuto">5</b><span>자동 교정</span></div>
+          <div class="stat"><b id="statOpen">0</b><span>미교정</span></div>
+          <div class="stat"><b id="statMust">대기</b><span>필수 표시</span></div>
+        </div>
+        <div class="rule-ver" id="ruleVer">
+          <span>변협 규정 2025.2</span><span>변호사법 §23</span>
+        </div>
+        <div class="sec-label">자동 교정 내역 <span id="corrSummary">3채널 전체</span></div>
+        <div class="corr-list" id="corrList"></div>
+        <details class="adv" id="mustRow">
+          <summary>하단 자동 삽입 (광고 주체 표시)</summary>
+          <div class="must" id="mustText"></div>
+        </details>
+        <p class="disclaimer" id="scanDisclaimer"></p>
+      </div>
+    </aside>
+  </section>
+
+  <!-- WHY -->
+  <section class="section">
+    <div class="section-head">
+      <h2>입력은 한 번, 검수는 자동</h2>
+      <p>글을 쓰는 일은 시간이 아니라 <b>판단</b>이 필요한 일입니다. 판단에 필요한 재료는 AI가 먼저 깔아 두고,
+        사람은 “무엇을 고칠지”만 보면 됩니다. 처분은 작성자가 아니라 광고주인 변호사에게 돌아가기 때문에, 위험 문구는 애초에 나오지 않게 합니다.</p>
+    </div>
+    <div class="grid-3">
+      <div class="feature">
+        <div class="ic">◎</div>
+        <h4>카드 한 번이면 쟁점까지</h4>
+        <p>이번 주 상담이 많은 주제를 골라 두고, 카드를 누르면 <b>핵심 쟁점·글 구조·법리 포인트·대응 순서</b>를 AI가 채웁니다. 직접 쓰고 싶으면 메모 한 줄이면 충분합니다.</p>
+        <span class="k">첫 생성까지 클릭 1회</span>
+      </div>
+      <div class="feature">
+        <div class="ic">§</div>
+        <h4>위험 문구는 이미 교정된 채로</h4>
+        <p>“최고”, “승소율”, “수임료 할인” 같은 표현은 생성 단계에서 잡아 <b>안전 문구로 바꾼 뒤</b> 보여 줍니다. 원문과 근거 조항은 우측 패널에 남아 있어, 필요하면 되돌리거나 직접 고칠 수 있습니다.</p>
+        <span class="k">치환 버튼을 누를 일이 없습니다</span>
+      </div>
+      <div class="feature">
+        <div class="ic">▤</div>
+        <h4>필수 표시·3채널까지 자동</h4>
+        <p>광고 주체 성명(변협 규정 §3②)과 사무소 정보는 <b>결과를 본 뒤 복사할 때 한 번만</b> 입력합니다. 그전까지는 <b>[복사 시 자동 삽입]</b>으로 표시되고, 한 번 저장하면 다음 글부터는 묻지 않습니다. 생성 1회에 <b>블로그·카드뉴스·쇼츠</b>가 함께 나옵니다.</p>
+        <span class="k">크레딧 1회 = 3채널</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="section">
+    <div class="section-head">
+      <h2>가격</h2>
+      <p>구독을 강요하지 않습니다. 한 번 생성에 3채널이 함께 나오고, 쓴 만큼 사고 다 쓰면 다시 삽니다. 무료 2건은 자동 교정까지 끝난 완성본으로 드립니다.</p>
+    </div>
+    <div class="plans">
+      <div class="plan">
+        <h4>무료 체험</h4>
+        <div class="price">0<small>원</small></div>
+        <span class="per">2건 · 카드 등록 없음</span>
+        <ul>
+          <li>변호사 모드 (의사·세무 준비 중)</li>
+          <li>블로그·카드뉴스·쇼츠 동시</li>
+          <li>자동 교정 + 최종 통과 뱃지</li>
+        </ul>
+        <button class="btn" data-plan="free" type="button" style="margin-top:auto">지금 써 보기</button>
+      </div>
+      <div class="plan hot">
+        <h4>스타터</h4>
+        <div class="price">39,000<small>원</small></div>
+        <span class="per">10건 · 건당 3,900원</span>
+        <ul>
+          <li>3채널 동시 생성(크레딧 1회)</li>
+          <li>위험 문구 자동 교정</li>
+          <li>광고 주체 표시 자동 삽입</li>
+          <li>크레딧 12개월 유효</li>
+        </ul>
+        <button class="btn btn-gold" data-plan="starter" type="button" style="margin-top:auto">10건 충전</button>
+      </div>
+      <div class="plan">
+        <h4>프로</h4>
+        <div class="price">89,000<small>원</small></div>
+        <span class="per">30건 · 건당 2,967원</span>
+        <ul>
+          <li>스타터의 모든 기능</li>
+          <li>사무소 톤 학습(말투·금지어)</li>
+          <li>건별 검수 리포트 저장</li>
+          <li>대행사 화이트라벨 옵션</li>
+        </ul>
+        <button class="btn" data-plan="pro" type="button" style="margin-top:auto">30건 충전</button>
+      </div>
+    </div>
+    <div class="anchor">
+      <b>왜 3,900원인가</b> — 법률 블로그 대행은 건당 3.3만~6.1만 원, 병원 블로그 발행형은 편당 중간값 43,750원입니다(2026년 공개 가격표·크몽 197개 상품 분석).
+      같은 글을 <b>1/10 가격에 초안으로</b> 받고, 검수는 규정 조항으로 확인하세요. 대행을 없애는 게 아니라, 대행에 맡기기 전에 직접 써 보는 쪽입니다.
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section">
+    <div class="section-head">
+      <h2>자주 묻는 질문</h2>
+    </div>
+    <div class="faq">
+      <div class="qa"><b>자동 교정이면 검수 없이 발행해도 되나요?</b><p>아닙니다. 자동 교정은 <b>위험 신호를 미리 지우는 참고 도구</b>이고, 의료광고 사전심의나 법률 자문을 대체하지 않습니다. 원문과 근거 조항을 함께 보여 주는 이유도, 최종 판단이 변호사 본인의 몫이기 때문입니다. 그래서 통과 뱃지 옆에는 항상 규정 버전과 “참고” 기준임을 함께 표시합니다.</p></div>
+      <div class="qa"><b>입력이 한 줄이면 글들이 다 비슷해지지 않나요?</b><p>글감마다 쟁점·법리·대응 순서를 따로 두고, 사무소의 분야와 문장 톤을 반영해 구조를 매번 다르게 잡습니다. 같은 주제라도 “상담 전 확인”, “판단 기준”, “절차 정리” 중 어떤 각도로 쓸지가 달라집니다.</p></div>
+      <div class="qa"><b>판례·조문은 정확한가요?</b><p>초안은 일반적인 흐름을 정리하고, 구체적 조문·판례 인용은 변호사 검수 단계에서 확정하도록 비워 둡니다. 확인되지 않은 판례 번호를 만들어 넣지 않는 것이 원칙입니다.</p></div>
+      <div class="qa"><b>의뢰인·환자 사례를 넣어도 되나요?</b><p>이름·연락처 등 개인을 특정할 수 있는 정보는 마스킹해서 입력하세요. 의뢰인 사례·후기 형식은 변협 광고규정 제4조⑦에 걸릴 수 있어, 유형별 사례(익명·각색)로만 쓰도록 안내합니다.</p></div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <b>ProWriter AI</b>
+      전문직 광고규정 검수 + 콘텐츠 생성 프로토타입 · v2 · 2026-11<br>
+      변호사 모드 우선 출시 · 의사·세무사 모드 준비 중<br>
+      이 화면은 시연용이며 실제 결제·발행은 이루어지지 않습니다.
+    </div>
+    <div style="max-width:560px">
+      <b>고지</b>
+      생성 결과와 규정 스캔은 일반 정보이며 법률 자문·의료광고 심의를 대체하지 않습니다. 인용한 규정은 변협 「변호사 광고에 관한 규정」(2025.2.6. 개정)입니다. 개별 사안의 최종 판단은 소속 전문직과 심의기구의 몫입니다.
+    </div>
+  </div>
+</footer>
+</main>
+
+<!-- 크레딧 모달 -->
+<div class="overlay" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">크레딧 충전</h3>
+    <p class="sub">무료 2건을 모두 사용했습니다. 크레딧 1건이면 <b>블로그·카드뉴스·쇼츠 3채널</b>이 함께 나옵니다. <b>이 화면은 데모라 결제가 발생하지 않습니다.</b></p>
+    <div class="modal-plans">
+      <div class="mp">
+        <b>스타터</b><div class="p">39,000원</div><small>10건 · 건당 3,900원</small>
+        <button class="btn btn-sm" data-buy="10" type="button">충전 (데모)</button>
+      </div>
+      <div class="mp hot">
+        <b>프로</b><div class="p">89,000원</div><small>30건 · 건당 2,967원</small>
+        <button class="btn btn-sm btn-gold" data-buy="30" type="button">충전 (데모)</button>
+      </div>
+      <div class="mp">
+        <b>월 구독</b><div class="p">19,000원</div><small>월 10건 · 매월 갱신</small>
+        <button class="btn btn-sm" data-buy="10" type="button">구독 (데모)</button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <span class="note">미사용 크레딧은 결제 후 7일 내 전액 환불 · 유효기간 12개월</span>
+      <button class="btn btn-sm btn-ghost" id="closeModal" type="button">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 2 : 복사 직전 사무소 정보 -->
+<div class="overlay" id="step2Overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="step2Title">
+    <span class="step-badge">STEP 2 · 사무소 정보</span>
+    <h3 id="step2Title">사무소 정보를 넣고 복사합니다</h3>
+    <p class="sub">글과 스캔 결과는 이미 완성되어 있습니다. 복사하기 전에 <b>광고 주체 표시(변협 규정 §3②)</b>에 들어갈 정보만 한 번 입력하세요. 저장하면 다음 글부터는 묻지 않고 바로 복사됩니다.<br>이 브라우저에만 저장됩니다(데모).</p>
+    <div class="form-grid">
+      <div class="field"><label for="s2Org">사무소명 *</label><input class="input" id="s2Org" type="text" placeholder="예: 한결법률사무소"></div>
+      <div class="field"><label for="s2Person">변호사 성명 *</label><input class="input" id="s2Person" type="text" placeholder="예: 김도윤"></div>
+      <div class="field"><label for="s2Tel">연락처 (선택)</label><input class="input" id="s2Tel" type="text" placeholder="예: 02-000-0000"></div>
+      <div class="field"><label for="s2Reg">등록번호 (선택)</label><input class="input" id="s2Reg" type="text" placeholder="예: 서울 2021-1234"></div>
+      <div class="field full"><label for="s2Addr">소재지 (선택)</label><input class="input" id="s2Addr" type="text" placeholder="예: 서울 서초구 서초대로 00, 3층"></div>
+    </div>
+    <div class="modal-foot">
+      <span class="note">입력 후 <b>저장하고 복사</b>를 누르면 완성본이 바로 복사됩니다.</span>
+      <div style="display:flex; gap:7px">
+        <button class="btn btn-sm btn-ghost" id="step2Cancel" type="button">나중에</button>
+        <button class="btn btn-sm btn-primary" id="step2Save" type="button">저장하고 복사</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 사무소 정보 수정 모달 -->
+<div class="overlay" id="profileOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+    <h3 id="profileTitle">사무소 정보 수정</h3>
+    <p class="sub">한 번 저장하면 모든 글 하단에 <b>광고 주체 표시(변협 규정 §3②)</b>가 자동으로 들어갑니다. 수정하면 열려 있는 결과에도 바로 반영됩니다.<br>이 브라우저에만 저장됩니다(데모).</p>
+    <div class="form-grid">
+      <div class="field"><label for="pfOrg">사무소명</label><input class="input" id="pfOrg" type="text"></div>
+      <div class="field"><label for="pfPerson">변호사 성명</label><input class="input" id="pfPerson" type="text"></div>
+      <div class="field full"><label for="pfAddr">소재지</label><input class="input" id="pfAddr" type="text"></div>
+      <div class="field"><label for="pfTel">연락처</label><input class="input" id="pfTel" type="text"></div>
+      <div class="field"><label for="pfReg">등록번호</label><input class="input" id="pfReg" type="text"></div>
+    </div>
+    <div class="modal-foot">
+      <span class="note">표시 정보가 바뀌면 여기서만 고치면 됩니다.</span>
+      <div style="display:flex; gap:7px">
+        <button class="btn btn-sm btn-ghost" id="profileCancel" type="button">취소</button>
+        <button class="btn btn-sm btn-primary" id="profileSave" type="button">저장하고 닫기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   ProWriter AI v2 — Zero-Input 데모 엔진
+   - 추천 글감 1클릭 / 한 줄 메모 → 3채널 동시 생성
+   - 위험 문구는 생성 직후 자동 교정, 원문·근거는 스캔 패널에 보관
+   - 실서비스에서는 규칙 기반 템플릿 대신 LLM 호출로 대체
+   ============================================================ */
+
+/* ---------- 0. 규칙셋 (변호사 모드) ---------- */
+const RULES = [
+  {id:'L1', sev:'high', kw:'최고의|최고 수준|최강|최상의|유일한|유일무이', basis:'변협 광고규정 §9②',
+   why:'자신이나 업무에 “최고”·“유일” 등 유사 용어를 쓸 수 없습니다.',
+   fix:'축적한 경험을 바탕으로 초기 대응부터 순서대로 진행합니다.'},
+  {id:'L2', sev:'high', kw:'승소율|석방률|무죄율|승소 가능성', basis:'변협 광고규정 §4②·⑫ / 변호사법 §23②4',
+   why:'업무수행 결과에 부당한 기대를 갖게 하는 표현입니다.',
+   fix:'사건 유형별 판단 기준을 먼저 설명드립니다.'},
+  {id:'L3', sev:'high', kw:'반드시 무죄|반드시 이기|결과를 보장|전액 환불', basis:'변협 광고규정 §4⑫·§5④',
+   why:'결과 예측 표방·환불 표방은 금지 유형입니다.',
+   fix:'결과를 단정할 수는 없으며, 가능한 선택지를 설명드립니다.'},
+  {id:'L4', sev:'high', kw:'수임료 할인|할인 이벤트|최저 수임료|무료 상담', basis:'변협 광고규정 §4⑩⑪ / §10①',
+   why:'수임료 할인·최저가·무료 상담 표방은 공정한 수임질서를 저해합니다.',
+   fix:'수임료는 사건 범위를 확인한 뒤 안내드립니다.'},
+  {id:'L5', sev:'high', kw:'전관|전관예우|판사 출신|검사 출신', basis:'변협 광고규정 §7 (2025 신설)',
+   why:'공직 재직 사실을 강조해 영향력을 암시하는 표현입니다.',
+   fix:'재직 경력은 프로필에 사실 그대로만 표시합니다.'},
+  {id:'L6', sev:'mid', kw:'전문 변호사|대한변협 인증', basis:'변협 광고규정 §9① 단서',
+   why:'협회 명칭을 병기한 ‘전문’ 표시는 전문분야 등록 변호사만 가능합니다.',
+   fix:'해당 분야를 주로 다루는 변호사입니다.'},
+  {id:'L7', sev:'mid', kw:'국내 1위|업계 1위|압도적', basis:'변협 광고규정 §4②',
+   why:'객관적 근거 없는 우월성 표현은 오인을 유발합니다.',
+   fix:'확인 가능한 사실(연차·분야·절차)로 안내드립니다.'}
+];
+
+function sentRe(kw){
+  return new RegExp('[^.!?\\n]*?(?:' + kw + ')[^.!?\\n]*[.!?]?', 'g');
+}
+RULES.forEach(r => { r.re = sentRe(r.kw); });
+
+/* 생성 직후 초안에 섞여 나오는 위험 문장 (실제 LLM 초안에서 흔한 유형) */
+const RISK_POOL = [
+  {text:'최고의 전문성으로 사건 초기 대응부터 마무리까지 책임지고 진행합니다.', rule:'L1'},
+  {text:'승소율이 높은 사건 유형을 중심으로 상담을 진행하고 있습니다.', rule:'L2'},
+  {text:'수임료 할인 이벤트를 진행 중이니 부담 없이 문의하세요.', rule:'L4'},
+  {text:'반드시 무죄를 받아낼 수 있도록 끝까지 함께하겠습니다.', rule:'L3'},
+  {text:'국내 1위 로펌 출신 변호사가 직접 담당합니다.', rule:'L7'}
+];
+const RULE_BY_ID = Object.fromEntries(RULES.map(r=>[r.id, r]));
+
+/* ---------- 1. 글감 라이브러리 (예시 데이터) ---------- */
+const TOPICS = [
+  {
+    id:'t1', rank:1, field:'부동산', demand:'검색 수요 ↑',
+    topic:'전세사기 임차권등기명령',
+    title:'전세사기 임차권등기명령, 언제 신청해야 하나',
+    why:'최근 3개월 상담 상위',
+    points:['보증금 반환채권과 임차권등기명령 신청 요건','경매·공매 진행 시 배당 순위가 달라지는 지점','이사 후에도 주소 이전 등기로 대항력을 지키는 방법','신청 전 준비 서류와 실제 처리 기간'],
+    issue:'임차권등기명령은 집주인이 보증금을 돌려주지 않을 때, 이사한 뒤에도 임차인 지위를 지키기 위해 쓰는 절차입니다. 문제는 “언제 신청했는지”가 배당 순위를 바꾼다는 점입니다. 집이 경매로 넘어간 뒤에는 되돌릴 수 없는 경우가 많아, 순서를 먼저 확인해야 합니다.',
+    law:['주택임대차보호법 제3조의3 — 임차권등기명령의 요건과 효력','등기가 완료되면 임차인의 대항력과 우선변제권이 유지됩니다','경매 배당에서는 등기 시점과 확정일자에 따라 순위가 달라집니다','임대차 종료 통지와 반환 최고가 선행되어야 하는 경우가 있습니다'],
+    steps:['임대차계약서·확정일자·전입세대 확인서로 임차 사실을 고정','내용증명으로 반환을 최고하고, 관할 법원에 임차권등기명령 신청','등기 완료를 확인한 뒤 이사 — 주소 이전과 등기 유지 확인','경매·공매가 진행 중이면 배당요구와 지급명령·소송 병행 검토'],
+    mistakes:['이사를 먼저 하고 등기는 나중에 생각하는 경우 — 대항력이 끊길 수 있습니다','내용증명 없이 구두 독촉만 반복해 증거를 남기지 않는 경우','등기 완료 전에 집주인과 임의로 계약을 해지해 버리는 경우'],
+    keywords:['임차권등기명령','전세사기','보증금 반환']
+  },
+  {
+    id:'t2', rank:2, field:'형사', demand:'상담 다수',
+    topic:'음주운전 2회 적발, 면허취소 구제',
+    title:'음주운전 2회 적발, 면허취소 구제의 순서',
+    why:'행정심판 기한 주의',
+    points:['측정 수치와 채혈 시점이 결과를 가르는 이유','행정심판 90일·이의신청 60일 기한의 차이','선처 자료로 인정되는 것과 아닌 것','면허 정지·취소 처분의 구제 절차 순서'],
+    issue:'음주운전 단속은 수치만으로 끝나지 않습니다. 측정 장비의 교정 이력, 채혈로 전환된 시점, 운전 종료 후 경과 시간이 처분의 근거를 바꿉니다. 두 번째 적발이라면 처분 단계 자체가 달라지므로, 먼저 어떤 근거로 취소가 결정되었는지 확인해야 합니다.',
+    law:['도로교통법 제44조·제93조 — 운전면허 정지·취소 기준','행정심판법 제20조 — 처분이 있음을 안 날부터 90일, 있은 날부터 180일','경찰청 단속 기준 — 위드마크 산정과 채혈 전환 절차','행정소송으로 다투는 경우 집행정지 신청을 함께 검토합니다'],
+    steps:['처분 사전통지서·결정서로 처분 사유와 근거 조항 확인','음주측정기 교정 성적서·채혈 감정서 사본 확보','기한 내 행정심판 또는 이의신청 제출 — 기한이 지나면 다툴 수 없습니다','생계·직업상 필요성 등 참작 자료를 정리해 함께 제출'],
+    mistakes:['기한을 넘긴 뒤 상담을 오는 경우','측정치만 보고 “수치가 낮으니 괜찮다”고 판단하는 경우','선처 탄원서만 내고 처분 절차의 하자를 확인하지 않는 경우'],
+    keywords:['음주운전 구제','면허취소','행정심판']
+  },
+  {
+    id:'t3', rank:3, field:'이혼·가사', demand:'검색 수요 ↑',
+    topic:'이혼 재산분할, 기여도 입증',
+    title:'이혼 재산분할, 기여도는 무엇으로 입증하나',
+    why:'재산분할 상담 최상위',
+    points:['재산분할 대상 재산과 제외 재산의 구분','명의가 배우자에게 있어도 다툴 수 있는 범위','가사·양육 기여를 보여 주는 자료의 종류','협의이혼 후 청구할 수 있는 기간'],
+    issue:'재산분할은 “누구 이름으로 되어 있는가”보다 “혼인 중 어떻게 형성되었는가”를 봅니다. 전업주부였다면 소득 자료가 없어 기여도를 증명하기 어렵다고 걱정하는 경우가 많은데, 실제로는 생활비·가사·양육의 흐름을 보여 주는 자료가 근거가 됩니다.',
+    law:['민법 제839조의2 — 재산분할청구권','협의이혼 후에는 청구할 수 있는 기간이 정해져 있어 기산일 확인이 먼저입니다','재산 형성·유지에 대한 기여도를 종합적으로 고려합니다','퇴직금·연금·보험 해지환급금도 분할 대상이 될 수 있습니다'],
+    steps:['혼인 기간과 재산 형성 시점을 기준으로 목록 작성','부동산 등기·금융거래·보험·연금 내역 발급','가사·양육·생활비 부담을 보여 주는 자료 정리','협의가 어려우면 조정·소송 절차와 기한 확인'],
+    mistakes:['배우자 명의 재산은 대상이 아니라고 단정하는 경우','가사 노동 기여를 진술로만 주장하고 자료를 만들지 않는 경우','이혼 후 시간이 지나 청구 기간을 넘기는 경우'],
+    keywords:['재산분할','이혼 기여도','가사소송']
+  },
+  {
+    id:'t4', rank:4, field:'기업·노무', demand:'기한 임박',
+    topic:'부당해고 구제신청 90일',
+    title:'부당해고 구제신청, 90일 안에 해야 하는 이유',
+    why:'해고 통보 후 문의 급증',
+    points:['해고 통보일부터 90일 이내 구제신청','서면 해고 통지가 없을 때의 기산점','구제신청과 민사 소송의 차이','복직 대신 금전 보상을 선택하는 경우'],
+    issue:'해고가 부당하다고 느껴도 기한이 지나면 다툴 수 없습니다. 구제신청은 해고가 있은 날부터 90일 안에 해야 하고, 서면 통지가 없었다면 기산점 자체가 달라질 수 있습니다. 회사와의 협의를 기다리는 동안 기한이 지나가는 경우가 가장 흔합니다.',
+    law:['근로기준법 제28조 — 부당해고 구제신청(해고가 있은 날부터 90일)','제27조 — 해고 사유와 시기를 서면 통지할 의무','제30조 — 구제명령과 전심절차 구조','부당해고와 부당노동행위는 절차와 대상이 다릅니다'],
+    steps:['해고 통보일과 통보 방법(서면·구두) 확인','근로계약서·근태·징계 자료 정리','90일 안에 노동위원회에 구제신청서 제출','심문회의 준비 — 해고 사유의 절차적·실체적 하자 정리'],
+    mistakes:['기한을 넘겨 각하되는 경우','회사와의 협의만 기다리다 기한을 놓치는 경우','복직만 고집해 금전 보상 선택지를 검토하지 않는 경우'],
+    keywords:['부당해고','구제신청','노동위원회']
+  },
+  {
+    id:'t5', rank:5, field:'기업·노무', demand:'신고 증가',
+    topic:'직장 내 괴롭힘 신고, 회사 절차',
+    title:'직장 내 괴롭힘 신고 후, 회사가 해야 할 절차',
+    why:'조사·분리조치 문의',
+    points:['신고 접수 후 회사가 해야 할 조사 절차','조사 중 분리 조치를 요구하는 방법','불이익 처우 금지의 범위','결과 통지에 이의가 있을 때의 절차'],
+    issue:'직장 내 괴롭힘 신고는 신고서를 내면 끝이 아니라, 조사·분리조치·결과 통지까지 절차가 정해져 있습니다. 신고 후 오히려 인사상 불이익을 받는 경우가 문제가 되는데, 이때는 무엇을 언제 요구했는지가 근거가 됩니다.',
+    law:['근로기준법 제76조의2·제76조의3 — 금지 및 조치 의무','조사 기간 중 피해 근로자 보호 조치를 요구할 수 있습니다','제76조의3 제6항 — 불이익 처우 금지','중대한 사안은 노동청 진정을 병행 검토합니다'],
+    steps:['일시·장소·발언을 시간 순서로 기록하고 증거 보존','회사에 서면 신고 — 접수 확인과 조사 계획 요청','분리 조치·상담 지원 등 보호 조치 요구','결과 통지 후 불이익이 있으면 노동청 진정 검토'],
+    mistakes:['메신저 대화를 삭제해 근거를 잃는 경우','구두 신고만 하고 접수 기록을 남기지 않는 경우','조사 결과 통지 전에 사직을 먼저 결정하는 경우'],
+    keywords:['직장 내 괴롭힘','신고 절차','불이익 처우']
+  },
+  {
+    id:'t6', rank:6, field:'이혼·가사', demand:'상담 증가',
+    topic:'양육비 미지급, 이행 확보',
+    title:'양육비 미지급, 이행 확보 절차',
+    why:'이행명령·감치 문의',
+    points:['양육비이행확보 지원 신청 요건','이행명령과 감치의 차이','급여 압류와 금융정보 조회','과거 미지급분의 청구 범위'],
+    issue:'양육비를 주지 않을 때는 협의를 다시 요청하는 것과 법적 절차를 밟는 것이 다릅니다. 협의가 결렬된 상태에서 시간이 지나면 미지급액이 쌓이지만, 절차 없이 구두 요구만 반복하면 증거도 남지 않습니다.',
+    law:['가사소송법 — 이행명령·감치 절차','양육비 이행확보 및 지원에 관한 법률 — 이행지원 신청','감치 결정 이후에도 미지급이 계속되면 추가 절차가 가능합니다','과거 양육비 청구는 기간과 범위가 문제됩니다'],
+    steps:['양육비 지급 합의서·조정조서·판결문 등 집행 근거 확인','미지급 내역을 월별 표로 정리','양육비이행관리원 지원 신청 또는 이행명령 신청','감치·재산조회 등 후속 절차 검토'],
+    mistakes:['지급 요구를 구두로만 반복해 증거를 남기지 않는 경우','집행 근거 없이 감치를 먼저 생각하는 경우','아이와의 관계 때문에 절차를 미루다 청구 범위가 줄어드는 경우'],
+    keywords:['양육비 미지급','이행명령','감치']
+  },
+  {
+    id:'t7', rank:7, field:'형사', demand:'검색 수요 꾸준',
+    topic:'고소 후 불송치 처분, 이의신청',
+    title:'고소했는데 불송치, 이의신청으로 다시 여는 방법',
+    why:'30일 기한 · 보강 수사',
+    points:['불송치 결정서를 받은 날부터 30일 이내 이의신청','이의신청 단계에서 새로 붙일 수 있는 보강 수사','재수사 요청과 항고의 차이','고소인 진술·증거를 다시 정리하는 방식'],
+    issue:'고소를 했는데 혐의를 인정할 증거가 부족하다는 불송치 결정이 나오면, 그 결정에 이의를 신청할 기한이 따로 있습니다. 감정적인 진술을 반복하는 것으로는 보강이 되지 않습니다. 결정서에 적힌 “무엇이 부족했는지”를 읽고 그 지점을 채워야 합니다.',
+    law:['형사소송법 제245조의8 — 고소인 등의 이의신청','검찰 수사서류 열람·등사로 결정 이유를 확인할 수 있습니다','이의신청이 인용되면 재수사 후 송치 여부를 다시 판단합니다','항고·재정신청은 단계와 대상이 다릅니다'],
+    steps:['불송치 결정서와 수사 결과 통지서를 받은 날짜 기록','검찰에서 수사서류 열람·등사로 부족하다고 본 지점 확인','기한 내 이의신청서 제출 — 사건 개요와 보강 증거를 함께 특정','보강 자료(진술서·녹취·거래내역)를 증거 목록으로 정리해 제출'],
+    mistakes:['기한을 넘겨 이의신청 자체가 각하되는 경우','“믿어 달라”는 진술만 반복하고 자료를 보강하지 않는 경우','형사 절차 대신 민사 소송만 진행해 같은 쟁점을 다시 다투는 경우'],
+    keywords:['불송치 이의신청','고소 무혐의','재수사']
+  },
+  {
+    id:'t8', rank:8, field:'부동산', demand:'분쟁 증가',
+    topic:'상가 갱신거절, 권리금 회수',
+    title:'상가 갱신거절 통보를 받았을 때, 권리금 회수 기회',
+    why:'갱신요구·권리금 문의',
+    points:['갱신요구권 10년과 거절 사유','권리금 회수 기회 보호의 요건','임대인이 새 임차인에게 권리금을 받는 경우','기간을 놓치면 회수 기회가 사라지는 지점'],
+    issue:'상가 임대차는 계약이 끝났다는 통보를 받은 시점에 이미 계산이 달라져 있습니다. 갱신요구권과 권리금 회수 기회는 기간과 절차가 정해져 있어, 통보를 받은 뒤 무엇을 먼저 해야 하는지가 결과를 가릅니다.',
+    law:['상가건물 임대차보호법 제10조 — 계약갱신요구권(10년)','제10조의4 — 권리금 회수기회 보호','임대인의 갱신거절 사유는 법에 정해져 있습니다','권리금 회수를 방해하면 손해배상을 청구할 수 있습니다'],
+    steps:['계약서·갱신 통보서로 기간과 거절 사유 확인','갱신요구 의사를 기간 내 서면으로 통지','권리금 시설·영업 가치 자료(시설 명세·매출) 정리','새 임차인과의 협의 또는 손해배상 절차 검토'],
+    mistakes:['구두 통보만 받고 기간을 넘기는 경우','권리금 자료를 만들지 않고 구두로만 주장하는 경우','갱신요구 없이 계약 만료를 기다리는 경우'],
+    keywords:['상가 권리금','계약갱신요구권','갱신거절']
+  },
+  {
+    id:'t9', rank:9, field:'형사', demand:'상담 증가',
+    topic:'횡령 혐의 조사 통보, 첫 대응',
+    title:'횡령 혐의 조사 통보를 받았을 때, 첫 진술 전에',
+    why:'기업 사건 · 초기 진술',
+    points:['조사 출석 전 확인해야 할 혐의 사실','회사 내부 감사 자료와 개인 자료의 구분','진술 조서 작성 전 정리해야 할 것','합의·변제와 형사 책임의 관계'],
+    issue:'횡령·배임 사건은 돈이 어디로 갔는지가 사실관계의 중심입니다. 조사 통보를 받은 단계에서 이미 회사 측 자료가 정리되어 있는 경우가 많아, 첫 진술이 이후 절차 전체의 기준이 됩니다. 감정적 해명보다 거래 흐름을 시간 순서로 정리하는 것이 먼저입니다.',
+    law:['형법 제355조·제356조 — 횡령·배임의 구성요건','특정경제범죄법 제3조 — 이득액에 따른 가중','업무상 횡령은 사용 주체와 용도가 쟁점이 됩니다','변제·합의는 양형에 영향을 주지만 죄의 성립을 좌우하지는 않습니다'],
+    steps:['조사 통보서의 혐의 사실과 대상 기간 확인','해당 기간의 계좌·카드·전표 흐름을 시간 순서로 정리','회사 규정상 사용 근거가 되는 내부 승인 자료 확보','출석 전 진술 범위를 정하고 조서 내용을 확인'],
+    mistakes:['자료 없이 “기억이 없다”는 진술을 먼저 하는 경우','회사에 유리한 방식으로만 정리된 자료를 검토 없이 받아들이는 경우','합의만 하면 사건이 끝난다고 판단하는 경우'],
+    keywords:['업무상 횡령','배임 조사','기업 형사']
+  },
+  {
+    id:'t10', rank:10, field:'이혼·가사', demand:'검색 수요 꾸준',
+    topic:'이혼 후 면접교섭권, 조정으로 정리',
+    title:'이혼 후 면접교섭권, 조정으로 정하는 방법',
+    why:'분쟁 재발 · 조정 문의',
+    points:['면접교섭권의 법적 성격','조정 전에 정해야 할 교섭 방식','아이 나이에 따른 조정 기준','지키지 않을 때의 절차'],
+    issue:'면접교섭은 만나고 싶다는 감정의 문제가 아니라, 아이의 복리를 기준으로 시간·장소·방식을 정하는 절차입니다. 구체적인 조항 없이 “월 2회”만 정해 두면 분쟁이 반복됩니다.',
+    law:['민법 제837조의2 — 면접교섭권','가사조정 — 교섭 시간·장소·이동 방법을 특정합니다','아이의 의사와 복리를 우선 고려합니다','이행되지 않을 때 조정·이행명령을 검토합니다'],
+    steps:['현재 양육 환경과 아이의 일과 정리','교섭 시간·장소·이동·연락 방법을 문서로 특정','조정 신청 또는 협의서 작성·공증','지켜지지 않을 때 기록과 절차 준비'],
+    mistakes:['“알아서 하자”는 구두 합의로 끝내는 경우','교섭 거부를 이유로 양육비를 끊는 경우','아이 앞에서 갈등을 드러내는 경우'],
+    keywords:['면접교섭권','가사조정','이혼 후 양육']
+  },
+  {
+    id:'t11', rank:11, field:'부동산', demand:'생활 분쟁',
+    topic:'윗집 누수 피해, 수선 의무와 배상',
+    title:'윗집 누수 피해, 수선 의무와 손해배상',
+    why:'증거 정리가 관건',
+    points:['수선 의무의 주체와 범위','피해 사실을 고정하는 방법','관리사무소·상대방과의 기록','보험 청구와 손해배상의 관계'],
+    issue:'누수는 고쳐 달라는 요구만으로 해결되지 않습니다. 언제부터, 어디에, 얼마만큼 피해가 발생했는지를 남겨야 수선 의무와 배상 범위를 다툴 수 있습니다.',
+    law:['민법 제623조 — 임대인의 수선 의무','제750조 — 불법행위에 따른 손해배상','공동주택은 관리 규약과 하자보수 책임을 구분합니다','집합건물법상 담보책임과 구분이 필요합니다'],
+    steps:['피해 발생일과 상태를 사진·영상으로 날짜와 함께 기록','관리사무소에 서면으로 통지하고 접수 기록 확보','원인 조사(탐지) 결과와 수선 계획 요구','수선 지연으로 늘어난 피해는 별도 손해로 정리'],
+    mistakes:['사진 없이 구두로만 항의하는 경우','임대인과 관리사무소의 책임을 구분하지 않고 요구하는 경우','보험 처리로 종결하고 추가 피해를 확인하지 않는 경우'],
+    keywords:['누수 손해배상','수선의무','하자 분쟁']
+  },
+  {
+    id:'t12', rank:12, field:'기업·노무', demand:'체불 증가',
+    topic:'퇴직금 미지급, 진정과 지급명령',
+    title:'퇴직금 미지급, 진정과 지급명령',
+    why:'14일 지급 기한 · 지연이자',
+    points:['퇴직금 산정 기준과 지급 기한','노동청 진정 후 처리 흐름','지급명령과 민사 소송의 차이','퇴직금과 임금 체불의 구분'],
+    issue:'퇴직금은 퇴직 후 14일 안에 지급되어야 하고, 늦어지면 지연이자가 붙습니다. 회사가 “정리되면 주겠다”고 미루는 동안에도 진정과 지급명령 절차는 진행할 수 있습니다.',
+    law:['근로자퇴직급여 보장법 제9조 — 지급 기한 14일','제12조 — 지연이자','근로기준법 제36조 — 금품 청산','진정 후 사용자 확인·시정 지시·사법처리 단계로 진행됩니다'],
+    steps:['재직 기간·평균임금·퇴직금 계산 내역 확인','회사에 지급 요청 내용증명 발송','노동청 진정 또는 지급명령 신청','미지급이 계속되면 민사 절차 검토'],
+    mistakes:['퇴직 후 시간이 지나 증빙을 잃는 경우','구두 약속만 믿고 기다리는 경우','퇴직금과 임금 체불을 섞어 정리하는 경우'],
+    keywords:['퇴직금 미지급','임금 체불','지급명령']
+  }
+];
+
+/* 한 줄 메모용 분야별 기본 골격 */
+const FIELD_DEFAULTS = {
+  '형사':{
+    points:['사건 경위를 시간 순서로 정리','수사기관이 확인하는 사실관계','기한이 정해진 절차 확인','진술 전에 준비할 자료'],
+    issue:'형사 사건은 결론을 예측하기보다 사실관계를 언제, 어떤 순서로 고정했는지가 결과를 가릅니다. 수사 단계에서 확인되는 자료와 법정에서 인정되는 자료가 다를 수 있어, 처음 정리하는 순서가 이후 절차 전체에 영향을 줍니다.',
+    law:['형사소송법 — 수사·공소제기·공판 절차의 기본 구조','죄의 성립은 구성요건·위법성·책임 순서로 판단합니다','입증 책임은 원칙적으로 검사에게 있습니다','이의신청·항고 등 기한이 정해진 절차를 먼저 확인합니다'],
+    steps:['사건 경위를 시간 순서로 정리하고 자료를 원본으로 보관','관련 통지서·조서·결정문의 기한 확인','진술 전에 쟁점과 진술 범위 정리','필요한 경우 수사 단계부터 변호인 조력 검토'],
+    mistakes:['기한을 놓쳐 절차 자체가 막히는 경우','감정적인 연락으로 상대방에게 유리한 자료를 만드는 경우','출처가 불분명한 정보를 그대로 믿는 경우'],
+    keywords:['형사사건','대응절차','법률상담']
+  },
+  '이혼·가사':{
+    points:['혼인 중 형성된 재산과 채무 정리','아이의 양육 환경과 교섭 방식','합의로 정할 것과 절차로 정할 것','기한이 있는 청구권 확인'],
+    issue:'가사 사건은 감정과 법리가 함께 얽혀 있어, 무엇을 합의로 정하고 무엇을 절차로 정할지 나누는 것이 먼저입니다. 진술만으로는 인정되지 않는 부분이 많아 자료를 함께 준비해야 합니다.',
+    law:['민법 제4편 — 혼인·이혼·친권·양육에 관한 규정','재산분할은 형성·유지에 대한 기여도를 종합적으로 고려합니다','가사소송법 — 조정 전치와 이행 확보 절차','청구권마다 행사 기간이 정해져 있습니다'],
+    steps:['혼인 기간과 재산·채무 목록 작성','양육 환경과 교섭 방식을 문서로 정리','합의서 작성 또는 조정 신청','합의가 지켜지지 않을 때의 절차 확인'],
+    mistakes:['구두 합의로 끝내고 문서를 남기지 않는 경우','자료 없이 진술로만 주장하는 경우','청구 기간을 넘기는 경우'],
+    keywords:['가사상담','이혼절차','양육']
+  },
+  '부동산':{
+    points:['계약·등기·확정일자 등 권리 관계 확인','통보받은 내용과 기한 정리','상대방과의 기록(문자·내용증명) 보존','절차 선택지와 비용 비교'],
+    issue:'부동산 분쟁은 권리 관계가 언제, 어떤 서류로 성립했는지에서 갈립니다. 같은 상황이라도 등기·확정일자·통보 시점에 따라 선택지가 달라지므로, 통보를 받은 직후에 확인해야 할 것이 정해져 있습니다.',
+    law:['주택임대차보호법·상가건물 임대차보호법 — 대항력·갱신·권리금','민법 — 임대차·수선 의무·손해배상','등기와 확정일자는 권리 순위의 기준이 됩니다','기간을 정한 통보(갱신거절·반환 최고)는 서면으로 남깁니다'],
+    steps:['계약서·등기부등본·확정일자로 권리 관계 확인','상대방 통보 내용과 기한을 서면으로 정리','내용증명 등 기록이 남는 방식으로 의사 표시','협의가 어려우면 조정·소송·배당 절차 검토'],
+    mistakes:['구두 통보만 받고 기간을 넘기는 경우','이사·철거를 먼저 해 권리를 잃는 경우','자료 없이 감정적으로 항의만 반복하는 경우'],
+    keywords:['부동산 분쟁','임대차','권리관계']
+  },
+  '기업·노무':{
+    points:['통보받은 내용과 근거 확인','회사 규정·계약서와 실제 운영의 차이','기한이 정해진 신청·이의 절차','기록과 증거 보존'],
+    issue:'노무 사건은 회사가 어떤 규정과 절차로 결정했는지를 먼저 봅니다. 결과가 부당해 보여도 절차와 기한을 확인하지 않으면 다툴 수 있는 범위가 줄어들기 때문에, 통보를 받은 시점의 기록이 중요합니다.',
+    law:['근로기준법 — 해고·징계·괴롭힘·금품 청산','노동위원회 구제절차 — 신청 기한이 정해져 있습니다','근로계약서와 취업규칙이 기준이 됩니다','불이익 처우는 별도로 다툴 수 있습니다'],
+    steps:['통보서·계약서·취업규칙으로 근거와 기한 확인','관련 기록(메신저·메일·근태)을 원본으로 보존','기한 내 신청·이의 절차 진행','필요하면 노동청 진정·민사 절차 병행 검토'],
+    mistakes:['기한을 넘겨 신청 자체가 각하되는 경우','구두 협의만 기다리다 기록을 잃는 경우','사직을 먼저 결정해 다툴 수 있는 지위를 포기하는 경우'],
+    keywords:['노무상담','근로계약','구제절차']
+  }
+};
+
+const FIELDS = ['형사','이혼·가사','부동산','기업·노무'];
+const CH_LABEL = {blog:'블로그', card:'카드뉴스', shorts:'쇼츠'};
+const CH_FULL = {blog:'네이버 블로그', card:'인스타 카드뉴스', shorts:'쇼츠 대본'};
+
+/* ---------- 2. 상태 ---------- */
+const PROFILE_KEY = 'prowriter.profile.v2';
+
+function loadProfile(){
+  try{
+    const raw = localStorage.getItem(PROFILE_KEY);
+    if(raw){ const p = JSON.parse(raw); if(p && p.org && p.person) return {org:p.org, person:p.person, addr:p.addr || '', tel:p.tel || '', reg:p.reg || ''}; }
+  }catch(e){}
+  return null;
+}
+function saveProfile(p){ try{ localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); }catch(e){} }
+
+const state = {
+  mode:'lawyer',
+  channel:'blog',
+  credits:2,
+  titlePick:0,
+  filter:'전체',
+  profile: loadProfile(),
+  channels:{blog:{titles:[],blocks:[]}, card:{blocks:[]}, shorts:{blocks:[]}},
+  corrections:[],
+  isSample:true,
+  lastCtx:null,
+  lastSource:null,
+  busy:false
+};
+
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const esc = (s='') => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+/* ---------- 3. 생성 ---------- */
+function hashStr(s){ let h=0; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))%100000; return h; }
+
+/* 위험 문장은 위치별로 어울리는 유형을 배치한다 (도입=경험, 법리=결과, 준비=수임료, 카드=결과보장, 쇼츠=우월성) */
+function pickRisks(topic){
+  const order = ['L1','L2','L4','L3','L7'];
+  const pool = RISK_POOL.slice();
+  return order.map(ruleId => {
+    let i = pool.findIndex(r => r.rule === ruleId);
+    if(i < 0) i = 0;
+    const r = pool.splice(i,1)[0];
+    return Object.assign({}, r, {fix: RULE_BY_ID[r.rule].fix});
+  });
+}
+
+function makeCtx(topic, field, data){
+  const base = FIELD_DEFAULTS[field] || FIELD_DEFAULTS['형사'];
+  const d = data || base;
+  const p = state.profile;
+  return {
+    topic, field,
+    points: d.points || base.points,
+    issue: d.issue || base.issue,
+    law: d.law || base.law,
+    steps: d.steps || base.steps,
+    mistakes: d.mistakes || base.mistakes,
+    keywords: d.keywords || base.keywords,
+    hasProfile: !!p,
+    org: p ? p.org : '[사무소명]',
+    person: p ? p.person : '[변호사명]',
+    addr: p ? (p.addr || '') : '[소재지]',
+    tel: p ? (p.tel || '') : '[연락처]',
+    reg: p ? (p.reg || '') : '[등록번호]',
+    risks: pickRisks(topic)
+  };
+}
+
+function buildTitles(c){
+  const n = Math.min(c.points.length + 1, 5);
+  return [
+    `${c.topic} — 상담 전에 확인할 ${n}가지`,
+    `${c.field} | ${c.topic}: 지금 확인할 기준과 순서`,
+    `“${c.topic}” 변호사가 먼저 확인하는 것`
+  ];
+}
+
+const H = x => ({t:'h2', x});
+const P = x => ({t:'p', x});
+const UL = items => ({t:'ul', items});
+const OL = items => ({t:'ol', items});
+const Q = x => ({t:'quote', x});
+
+const META_PLACEHOLDER = '[복사 시 내 사무소명·변호사명 자동 삽입]';
+
+function metaText(c){
+  const p = state.profile;
+  if(!p){
+    return `[광고] 이 글은 [사무소명]의 법률정보 안내입니다.\n광고 주체: 변호사 [변호사명] | [사무소명] | [소재지] | [연락처] | 등록번호 [등록번호]\n${META_PLACEHOLDER}\n본 글은 일반적인 정보 제공을 목적으로 하며, 개별 사안의 결과를 보장하지 않습니다.`;
+  }
+  const parts = [`광고 주체: 변호사 ${p.person}`, p.org];
+  if(p.addr) parts.push(p.addr);
+  if(p.tel) parts.push(p.tel);
+  if(p.reg) parts.push('등록번호 ' + p.reg);
+  return `[광고] 이 글은 ${p.org}의 법률정보 안내입니다.\n${parts.join(' | ')}\n본 글은 일반적인 정보 제공을 목적으로 하며, 개별 사안의 결과를 보장하지 않습니다.`;
+}
+
+function buildBlog(c){
+  const r = c.risks;
+  return [
+    P(`‘${c.topic}’ 상담에서 가장 먼저 드리는 말은 “결론을 정하기 전에 사실을 고정하자”는 것입니다. ${c.field} 사안에서 실제로 확인하는 순서를 정리했습니다. ` + r[0].text),
+    H('1. 이 사안의 핵심 쟁점'),
+    P(c.issue),
+    H('2. 법이 보는 기준'),
+    UL(c.law),
+    P('법원과 수사기관은 대체로 무엇이 문제인지, 그것을 누가 입증하는지, 어떤 절차로 다투는지를 순서대로 봅니다. 구체적인 조문과 최근 판례의 적용은 사안에 따라 달라지므로, 확인되지 않은 판례 번호를 단정해 인용하지 않습니다. ' + r[1].text),
+    Q('이 글은 일반적인 흐름을 정리한 정보입니다. 개별 사건의 결론을 예측하거나 보장하지 않으며, 구체적인 판단은 상담을 통해 확인하셔야 합니다.'),
+    H('3. 대응 순서'),
+    OL(c.steps),
+    H('4. 자주 하는 실수'),
+    UL(c.mistakes),
+    H('5. 상담 전에 준비할 것'),
+    P(`통지서, 계약서, 문자·메신저 대화, 거래 내역처럼 시간 순서를 보여 주는 자료를 모아 두시면 좋습니다. ${c.hasProfile ? c.org : '저희 사무소'}에서는 첫 상담에서 확인할 쟁점과 추가로 필요한 자료를 정리해 안내드립니다. ` + r[2].text),
+    {t:'cta', x:`${c.org} · ${c.field} 사안을 주로 다룹니다.\n` + '상담 문의 ' + (([c.tel, c.addr].filter(Boolean).join(' | ')) || '사무소로 연락 주세요.')},
+    {t:'meta', x:metaText(c)}
+  ];
+}
+
+function firstSentence(s){
+  const i = s.indexOf('. ');
+  return i > 12 ? s.slice(0, i + 1) : s;
+}
+
+function buildCards(c){
+  const r = c.risks;
+  return [
+    {t:'card', cover:true, n:'01', title:c.topic, x:`${c.field} · ${c.org}`},
+    {t:'card', n:'02', title:'이런 상황 아닌가요', x:c.points[0]},
+    {t:'card', n:'03', title:'핵심 쟁점', x:firstSentence(c.issue)},
+    {t:'card', n:'04', title:'법이 보는 기준', x:c.law[0]},
+    {t:'card', n:'05', title:'대응 순서', x:c.steps[0]},
+    {t:'card', n:'06', title:'자주 하는 실수', x:c.mistakes[0]},
+    {t:'card', n:'07', title:'오늘 할 일', x:c.steps[1] || c.points[1]},
+    {t:'card', n:'08', title:'상담 안내', x:r[4].text + ' ' + `${c.org}` + (c.tel ? ` · ${c.tel}` : '')},
+    {t:'tags', items:cardTags(c)},
+    {t:'meta', x:metaText(c)}
+  ];
+}
+
+function buildShorts(c){
+  const r = c.risks;
+  return [
+    {t:'scene', time:'0:00', title:'훅', x:`${c.topic}, 이 상태로 시간이 지나면 선택지부터 줄어듭니다. (자막: ${c.field} · ${c.topic})`},
+    {t:'scene', time:'0:04', title:'문제 제기', x:'결론부터 고민하기 전에, 무엇이 문제이고 누가 입증하는지부터 확인해야 합니다. 화면: 자막 “쟁점 → 근거 → 절차”'},
+    {t:'scene', time:'0:12', title:'핵심 1', x:`첫째, ${c.points[0]}. 화면: 체크리스트 자막`},
+    {t:'scene', time:'0:22', title:'핵심 2', x:`둘째, ${c.points[1] || c.steps[0]}. 화면: 달력·서류 장면`},
+    {t:'scene', time:'0:33', title:'주의', x:`${c.mistakes[0]}. ${r[3].text} 화면: 경고 아이콘`},
+    {t:'scene', time:'0:44', title:'CTA', x:`${c.org} · ${c.field}. 상담은 프로필 링크로.` + (c.tel ? ` (자막: ${c.tel})` : '')},
+    {t:'tags', items:cardTags(c)},
+    {t:'meta', x:metaText(c)}
+  ];
+}
+
+function cardTags(c){
+  const tags = ['#'+c.field.replace(/[·\s]/g,''), '#법률상식', '#변호사상담'];
+  if(c.hasProfile) tags.push('#'+c.org.replace(/\s/g,''));
+  tags.push('#사건정리');
+  return tags;
+}
+
+function buildAll(c){
+  return {
+    blog:{titles:buildTitles(c), blocks:buildBlog(c)},
+    card:{blocks:buildCards(c)},
+    shorts:{blocks:buildShorts(c)}
+  };
+}
+
+/* ---------- 4. 스캔 · 자동 교정 ---------- */
+function scanText(text){
+  const out = [];
+  RULES.forEach(rule=>{
+    rule.re.lastIndex = 0;
+    let m;
+    while((m = rule.re.exec(text)) !== null){
+      if(!m[0].trim()){ if(rule.re.lastIndex === m.index) rule.re.lastIndex++; continue; }
+      out.push({start:m.index, end:m.index+m[0].length, text:m[0].trim(), rule});
+    }
+  });
+  out.sort((a,b)=>a.start-b.start);
+  const clean = [];
+  out.forEach(f=>{
+    const last = clean[clean.length-1];
+    if(last && f.start < last.end) return;
+    clean.push(f);
+  });
+  return clean;
+}
+
+function scanChannel(key){
+  const ch = state.channels[key];
+  const out = [];
+  ch.blocks.forEach((b, bi)=>{
+    if(b.t === 'meta' || b.t === 'tags') return;
+    const text = b.x || (b.items || []).join(' ');
+    scanText(text).forEach(f => out.push(Object.assign({block:bi}, f)));
+  });
+  return out;
+}
+
+function scanAll(){
+  const all = [];
+  Object.keys(state.channels).forEach(k => scanChannel(k).forEach(f => all.push(Object.assign({channel:k}, f))));
+  return all;
+}
+
+function spliceFix(text, f, fix){
+  const before = text.slice(0, f.start), after = text.slice(f.end);
+  let ins = fix;
+  if(before && !/\s$/.test(before) && !/^[\s,.;:!?]/.test(ins)) ins = ' ' + ins;
+  if(after && !/^[\s,.;:!?]/.test(after) && !/\s$/.test(ins)) ins = ins + ' ';
+  return before + ins + after;
+}
+
+function autoCorrectAll(){
+  state.corrections = [];
+  Object.keys(state.channels).forEach(key=>{
+    const ch = state.channels[key];
+    ch.blocks.forEach((b, bi)=>{
+      if(b.t === 'meta' || b.t === 'tags') return;
+      const text = b.x || '';
+      if(!text) return;
+      const finds = scanText(text);
+      if(!finds.length) return;
+      let out = text;
+      finds.slice().sort((a,c)=>c.start-a.start).forEach(f=>{
+        out = spliceFix(out, f, f.rule.fix);
+        state.corrections.push({
+          id:'c' + state.corrections.length,
+          channel:key, block:bi,
+          original:f.text, fixed:f.rule.fix, current:f.rule.fix,
+          basis:f.rule.basis, why:f.rule.why, sev:f.rule.sev,
+          active:true
+        });
+      });
+      b.x = out;
+    });
+  });
+}
+
+function replaceOnce(text, from, to){
+  const i = text.indexOf(from);
+  if(i < 0) return text;
+  return text.slice(0, i) + to + text.slice(i + from.length);
+}
+
+function revertCorrection(id){
+  const c = state.corrections.find(x=>x.id===id);
+  if(!c) return;
+  const b = state.channels[c.channel].blocks[c.block];
+  if(!b) return;
+  b.x = replaceOnce(b.x || '', c.current, c.original);
+  c.current = c.original;
+  c.active = false;
+  render();
+  toast('원문으로 되돌렸습니다 — 발행 전에 확인하세요');
+}
+
+function reapplyCorrection(id){
+  const c = state.corrections.find(x=>x.id===id);
+  if(!c) return;
+  const b = state.channels[c.channel].blocks[c.block];
+  if(!b) return;
+  b.x = replaceOnce(b.x || '', c.current, c.fixed);
+  c.current = c.fixed;
+  c.active = true;
+  render();
+  toast('안전 문구로 다시 교정했습니다');
+}
+
+function applyEditedText(id, text){
+  const c = state.corrections.find(x=>x.id===id);
+  if(!c) return;
+  const t = (text || '').trim();
+  if(!t) return;
+  const b = state.channels[c.channel].blocks[c.block];
+  if(!b) return;
+  b.x = replaceOnce(b.x || '', c.current, t);
+  c.current = t; c.fixed = t; c.active = true;
+  render();
+  toast('문장을 수정했습니다');
+}
+
+/* ---------- 5. 렌더 ---------- */
+function metaActionHTML(){
+  if(state.profile) return '';
+  return `<div class="meta-action">
+    <button class="btn btn-primary btn-sm" type="button" data-meta-copy>내 사무소 정보 넣어서 복사하기</button>
+    <span>한 번만 입력하면 다음 글부터는 바로 복사됩니다.</span>
+  </div>`;
+}
+
+function blocksToPlain(channelKey){
+  const ch = state.channels[channelKey];
+  const body = ch.blocks.map(b=>{
+    if(b.t === 'h2') return '\n## ' + b.x;
+    if(b.t === 'ul') return (b.items||[]).map(i=>'- ' + i).join('\n');
+    if(b.t === 'ol') return (b.items||[]).map((i,n)=>(n+1) + '. ' + i).join('\n');
+    if(b.t === 'card') return `[카드 ${b.n}] ${b.title}\n${b.x}`;
+    if(b.t === 'scene') return `[${b.time}] ${b.title}: ${b.x}`;
+    if(b.t === 'tags') return (b.items||[]).join(' ');
+    if(b.t === 'quote') return '> ' + b.x;
+    if(b.t === 'meta') return b.x;
+    return b.x;
+  }).join('\n\n').trim();
+  if(channelKey === 'blog'){
+    const title = (ch.titles && (ch.titles[state.titlePick] || ch.titles[0])) || '';
+    return title + '\n\n' + body;
+  }
+  return body;
+}
+
+function renderDoc(){
+  const doc = $('#doc');
+  const ch = state.channel;
+  const data = state.channels[ch];
+  let html = '';
+
+  if(ch === 'blog'){
+    html += `<div class="doc-title">SEO 제목 3안 — 하나를 고르면 복사에 반영됩니다</div>`;
+    html += `<div class="title-opts">` + (data.titles || []).map((t,i)=>
+      `<button type="button" class="title-opt" data-title="${i}" data-active="${i === (state.titlePick||0)}"><span class="num">0${i+1}</span><span>${esc(t)}</span></button>`
+    ).join('') + `</div>`;
+    data.blocks.forEach(b=>{
+      if(b.t === 'h2') html += `<h2>${esc(b.x)}</h2>`;
+      else if(b.t === 'p') html += `<p>${esc(b.x)}</p>`;
+      else if(b.t === 'ul') html += `<ul>${(b.items||[]).map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`;
+      else if(b.t === 'ol') html += `<ol>${(b.items||[]).map(i=>`<li>${esc(i)}</li>`).join('')}</ol>`;
+      else if(b.t === 'quote') html += `<blockquote>${esc(b.x)}</blockquote>`;
+      else if(b.t === 'cta') html += `<div class="cta">${esc(b.x)}</div>`;
+      else if(b.t === 'meta') html += `<div class="meta">${esc(b.x)}</div>`;
+    });
+    html += metaActionHTML();
+  } else if(ch === 'card'){
+    html += `<div class="cards">`;
+    data.blocks.filter(b=>b.t === 'card').forEach(b=>{
+      html += `<div class="cn-card ${b.cover ? 'cover' : ''}">
+        <span class="n">CARD ${b.n}</span>
+        <h4>${esc(b.title)}</h4>
+        <p>${esc(b.x)}</p>
+      </div>`;
+    });
+    html += `</div>`;
+    const tagB = data.blocks.find(b=>b.t === 'tags');
+    if(tagB) html += `<div class="tags">${tagB.items.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`;
+    const metaB = data.blocks.find(b=>b.t === 'meta');
+    if(metaB) html += `<div class="meta">${esc(metaB.x)}</div>`;
+    html += metaActionHTML();
+  } else {
+    data.blocks.filter(b=>b.t === 'scene').forEach(b=>{
+      html += `<div class="scene"><div class="time">${esc(b.time)}</div><div><h4>${esc(b.title)}</h4><p>${esc(b.x)}</p></div></div>`;
+    });
+    const tagB = data.blocks.find(b=>b.t === 'tags');
+    if(tagB) html += `<div class="tags">${tagB.items.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`;
+    const metaB = data.blocks.find(b=>b.t === 'meta');
+    if(metaB) html += `<div class="meta">${esc(metaB.x)}</div>`;
+    html += metaActionHTML();
+  }
+  doc.innerHTML = html;
+
+  $$('[data-meta-copy]').forEach(b=>b.addEventListener('click', requireProfileThenCopy));
+
+  $$('.title-opt').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      state.titlePick = Number(btn.dataset.title);
+      $$('.title-opt').forEach(b=>b.setAttribute('data-active', String(Number(b.dataset.title) === state.titlePick)));
+    });
+  });
+}
+
+function renderResultMeta(){
+  const c = state.lastCtx;
+  if(!c) return;
+  $('#resultTopic').innerHTML = `<b>글감:</b> ${esc(c.topic)} · ${esc(c.field)}`;
+  $('#resultFill').innerHTML = `<b>AI가 채운</b> 쟁점 ${c.points.length} · 법리 ${c.law.length} · 대응 ${c.steps.length}`;
+  $('#sampleTag').style.display = state.isSample ? '' : 'none';
+}
+
+function renderScan(){
+  const findings = scanAll();
+  const open = findings.length;
+  const auto = state.corrections.filter(c=>c.active).length;
+  const high = findings.filter(f=>f.rule.sev === 'high').length;
+
+  const pass = $('#passCard');
+  if(open){
+    pass.classList.add('warn');
+    $('#passIco').textContent = '!';
+    $('#passTitle').textContent = '발행 전 확인 필요';
+    $('#passDesc').textContent = (high ? `위험 ${high}건` : `주의 ${open - high}건`) + '이 아직 교정되지 않았습니다. 안전 문구로 다시 바꾸거나 직접 수정하세요.';
+  } else {
+    pass.classList.remove('warn');
+    $('#passIco').textContent = '✓';
+    $('#passTitle').textContent = '최종 규정 통과';
+    $('#passDesc').textContent = state.profile
+      ? `자동 교정 ${auto}건 · 필수 표시 자동 삽입 · 변협 규정 2025.2 기준`
+      : `자동 교정 ${auto}건 · 사무소 정보는 복사할 때 한 번만 입력합니다`;
+  }
+  $('#statAuto').textContent = auto;
+  $('#statMust').textContent = state.profile ? '✓' : '대기';
+  const openEl = $('#statOpen');
+  openEl.textContent = open;
+  openEl.classList.toggle('bad', open > 0);
+
+  const corrList = $('#corrList');
+  let html = '';
+
+  findings.forEach((f, i)=>{
+    html += `<div class="find-item">
+      <div class="corr-top"><span class="ch-tag">${CH_LABEL[f.channel]}</span><span class="basis">${esc(f.rule.basis)}</span></div>
+      <q>${esc(f.text)}</q>
+      <div class="why">${esc(f.rule.why)}</div>
+      <div class="corr-btns"><button type="button" data-autofix="${i}">안전 문구로 교정</button></div>
+    </div>`;
+  });
+
+  state.corrections.forEach(c=>{
+    html += `<div class="corr ${c.active ? '' : 'off'}" data-corr="${c.id}">
+      <div class="corr-top">
+        <span class="ch-tag">${CH_LABEL[c.channel]}</span>
+        <span class="basis">${esc(c.basis)}</span>
+      </div>
+      <div class="corr-orig">${esc(c.original)}</div>
+      <div class="corr-arrow">${c.active ? '↓ 자동 교정 완료' : '↓ 원문으로 되돌림 — 발행 전 확인'}</div>
+      <div class="corr-fix">${esc(c.fixed)}</div>
+      <div class="corr-btns">
+        ${c.active ? `<button type="button" data-revert="${c.id}">원문 되돌리기</button>` : `<button type="button" data-reapply="${c.id}">다시 안전 문구로</button>`}
+        <button type="button" data-edit="${c.id}">문장 수정</button>
+      </div>
+    </div>`;
+  });
+
+  if(!html){
+    html = `<div class="empty-ok"><div class="big">✓</div><b>금지 표현이 발견되지 않았습니다</b><span>필수 표시(광고 주체·소재지·연락처)는 하단에 자동 삽입되었습니다.</span></div>`;
+  }
+  corrList.innerHTML = html;
+
+  $('#corrSummary').textContent = open ? `미교정 ${open}건 · 전체 3채널` : `자동 교정 ${auto}건 · 전체 3채널`;
+
+  const metaB = state.channels[state.channel].blocks.find(b=>b.t === 'meta');
+  $('#mustText').textContent = metaB ? metaB.x : '';
+
+  $$('[data-revert]').forEach(b=>b.addEventListener('click', ()=>revertCorrection(b.dataset.revert)));
+  $$('[data-reapply]').forEach(b=>b.addEventListener('click', ()=>reapplyCorrection(b.dataset.reapply)));
+  $$('[data-edit]').forEach(b=>b.addEventListener('click', ()=>openEditor(b.dataset.edit)));
+  $$('[data-autofix]').forEach(b=>b.addEventListener('click', ()=>{
+    const f = findings[Number(b.dataset.autofix)];
+    if(!f) return;
+    const b2 = state.channels[f.channel].blocks[f.block];
+    if(!b2) return;
+    b2.x = replaceOnce(b2.x || '', f.text, f.rule.fix);
+    const existing = state.corrections.find(c=>c.channel === f.channel && c.block === f.block && c.original === f.text);
+    if(existing){ existing.current = f.rule.fix; existing.fixed = f.rule.fix; existing.active = true; }
+    else {
+      state.corrections.push({id:'c' + Date.now(), channel:f.channel, block:f.block, original:f.text, fixed:f.rule.fix, current:f.rule.fix, basis:f.rule.basis, why:f.rule.why, sev:f.rule.sev, active:true});
+    }
+    render();
+    toast('안전 문구로 교정했습니다');
+  }));
+}
+
+function openEditor(id){
+  const c = state.corrections.find(x=>x.id === id);
+  if(!c) return;
+  const card = document.querySelector(`[data-corr="${id}"]`);
+  if(!card) return;
+  if(card.querySelector('.corr-edit')) return;
+  const ta = document.createElement('textarea');
+  ta.className = 'corr-edit';
+  ta.value = c.fixed;
+  ta.setAttribute('aria-label', '문장 수정');
+  const bar = document.createElement('div');
+  bar.className = 'corr-btns';
+  bar.innerHTML = `<button type="button" data-save="${id}">저장</button><button type="button" data-cancel="${id}">취소</button>`;
+  card.appendChild(ta);
+  card.appendChild(bar);
+  ta.focus();
+  bar.querySelector('[data-save]').addEventListener('click', ()=>{ applyEditedText(id, ta.value); });
+  bar.querySelector('[data-cancel]').addEventListener('click', ()=>{ ta.remove(); bar.remove(); });
+}
+
+function render(){
+  renderDoc();
+  renderResultMeta();
+  renderScan();
+
+  $$('.ch-tab').forEach(b=>b.setAttribute('aria-selected', String(b.dataset.ch === state.channel)));
+  $('#resultBody').classList.toggle('is-loading', state.busy);
+  $('#genOverlay').classList.toggle('on', state.busy);
+  $('#regenBtn').disabled = state.busy;
+  $('#copyBtn').disabled = state.busy;
+}
+
+/* ---------- 6. 글감 카드 ---------- */
+function renderTopics(){
+  const list = $('#topicList');
+  let items;
+  if(state.filter === '전체'){
+    items = TOPICS.slice().sort((a,b)=>a.rank - b.rank).slice(0, 4);
+  } else {
+    items = TOPICS.filter(t=>t.field === state.filter).sort((a,b)=>a.rank - b.rank);
+  }
+  list.innerHTML = items.map(t=>`
+    <button class="topic-card" type="button" data-topic="${t.id}">
+      <div class="tc-top">
+        <span class="tc-field">${esc(t.field)}</span>
+        <span class="tc-demand">${esc(t.demand)}</span>
+      </div>
+      <h4>${esc(t.title)}</h4>
+      <div class="tc-why">${esc(t.why)} · 쟁점 ${t.points.length}·법리 ${t.law.length} 자동 채움</div>
+      <div class="tc-foot">
+        <div class="tc-kw">${t.keywords.map(k=>`<span>#${esc(k)}</span>`).join('')}</div>
+        <span class="tc-go">1클릭 생성 →</span>
+      </div>
+    </button>
+  `).join('');
+  $$('.topic-card', list).forEach(card=>{
+    card.addEventListener('click', ()=>{
+      const t = TOPICS.find(x=>x.id === card.dataset.topic);
+      if(t) generateFromTopic(t);
+    });
+  });
+}
+
+/* ---------- 7. 액션 ---------- */
+function setCredits(n){
+  state.credits = Math.max(0, n);
+  $('#creditNum').textContent = state.credits;
+}
+function openModal(){ $('#overlay').classList.add('open'); }
+function closeModal(){ $('#overlay').classList.remove('open'); }
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('show'), 2400);
+}
+
+let genTimer = null;
+function runGeneration(ctx, consume, source){
+  if(state.busy) return;
+  if(consume && state.credits <= 0){ openModal(); return; }
+
+  state.busy = true;
+  state.lastCtx = ctx;
+  state.lastSource = source || null;
+  state.channel = 'blog';
+  state.titlePick = 0;
+  render();
+
+  clearTimeout(genTimer);
+  genTimer = setTimeout(()=>{
+    state.channels = buildAll(ctx);
+    autoCorrectAll();
+    state.isSample = false;
+    state.busy = false;
+    if(consume) setCredits(state.credits - 1);
+    render();
+    if(consume){
+      const n = state.corrections.filter(c=>c.active).length;
+      toast(`3채널 생성 완료 · 자동 교정 ${n}건 · 크레딧 −1`);
+    }
+    if(consume && state.credits === 0){
+      setTimeout(()=>toast('무료 2건을 모두 사용했습니다. 충전하면 계속 생성할 수 있어요.'), 2600);
+    }
+  }, 520);
+}
+
+function generateFromTopic(t){
+  const ctx = makeCtx(t.topic, t.field, t);
+  runGeneration(ctx, true, {topic:t.topic, field:t.field, data:t});
+}
+
+function generateFromLine(raw){
+  const text = (raw || '').trim();
+  if(!text){ $('#onelineInput').focus(); return; }
+  const field = guessField(text);
+  const topic = cleanTopic(text);
+  runGeneration(makeCtx(topic, field, null), true, {topic, field, data:null});
+}
+
+function guessField(text){
+  const map = [
+    ['부동산', /(전세|임대|임차|보증금|상가|건물|누수|하자|아파트|재건축|월세|권리금|등기)/],
+    ['이혼·가사', /(이혼|양육|재산분할|면접교섭|가사|상간|위자료|친권|혼인)/],
+    ['기업·노무', /(해고|근로|퇴직금|임금|괴롭힘|산재|직장|노동|취업규칙|체불)/],
+    ['형사', /(음주|고소|횡령|배임|형사|경찰|검찰|면허|폭행|사기|구속|고발)/]
+  ];
+  for(const [field, re] of map){ if(re.test(text)) return field; }
+  return '형사';
+}
+
+function cleanTopic(s){
+  let t = s
+    .replace(/(질문|문의|상담|검색|수요)\s*(이|가|은|는)?\s*(많|급증|늘|높).*$/, '')
+    .replace(/(글|원고|포스팅|블로그|홍보글)\s*(써|작성|좀).*$/, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/[.,!?~]+$/, '');
+  return t || s.trim();
+}
+
+/* ---------- 8. 사무소 정보 (Step 2) — 결과를 먼저 보여주고, 복사 직전에 한 번만 ---------- */
+function syncProfileChip(){
+  const p = state.profile;
+  const chip = $('#profileChip');
+  if(!p){ chip.classList.remove('show'); $('#profileChipText').textContent = ''; return; }
+  chip.classList.add('show');
+  $('#profileChipText').textContent = `${p.org} · ${p.person} 변호사`;
+}
+function openProfile(){
+  const p = state.profile;
+  if(!p){ openStep2(); return; }
+  $('#pfOrg').value = p.org; $('#pfPerson').value = p.person;
+  $('#pfAddr').value = p.addr; $('#pfTel').value = p.tel; $('#pfReg').value = p.reg;
+  $('#profileOverlay').classList.add('open');
+  $('#pfOrg').focus();
+}
+function closeProfile(){ $('#profileOverlay').classList.remove('open'); }
+
+function refreshContentWithProfile(){
+  const s = state.lastSource;
+  if(!s) return;
+  state.lastCtx = makeCtx(s.topic, s.field, s.data);
+  state.channels = buildAll(state.lastCtx);
+  autoCorrectAll();
+  render();
+}
+
+function saveProfileFromForm(){
+  const org = $('#pfOrg').value.trim(), person = $('#pfPerson').value.trim();
+  if(!org){ toast('사무소명을 입력해 주세요'); $('#pfOrg').focus(); return; }
+  if(!person){ toast('변호사 성명을 입력해 주세요'); $('#pfPerson').focus(); return; }
+  const p = {org, person, addr:$('#pfAddr').value.trim(), tel:$('#pfTel').value.trim(), reg:$('#pfReg').value.trim()};
+  state.profile = p;
+  saveProfile(p);
+  syncProfileChip();
+  closeProfile();
+  refreshContentWithProfile();
+  toast('사무소 정보를 저장했습니다 — 하단 표시가 바로 바뀝니다');
+}
+
+function openStep2(){
+  ['s2Org','s2Person','s2Tel','s2Reg','s2Addr'].forEach(id=>{ $('#' + id).value = ''; });
+  $('#step2Overlay').classList.add('open');
+  $('#s2Org').focus();
+}
+function closeStep2(){ $('#step2Overlay').classList.remove('open'); }
+function saveStep2AndCopy(){
+  const org = $('#s2Org').value.trim(), person = $('#s2Person').value.trim();
+  if(!org){ toast('사무소명을 입력해 주세요'); $('#s2Org').focus(); return; }
+  if(!person){ toast('변호사 성명을 입력해 주세요'); $('#s2Person').focus(); return; }
+  state.profile = {org, person, addr:$('#s2Addr').value.trim(), tel:$('#s2Tel').value.trim(), reg:$('#s2Reg').value.trim()};
+  saveProfile(state.profile);
+  closeStep2();
+  syncProfileChip();
+  refreshContentWithProfile();
+  doCopy();
+  toast('사무소 정보를 넣어 복사했습니다');
+}
+
+function requireProfileThenCopy(){
+  if(!state.profile){ openStep2(); return; }
+  doCopy();
+}
+
+async function doCopy(){
+  const text = blocksToPlain(state.channel);
+  try{
+    await navigator.clipboard.writeText(text);
+  }catch(err){
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+  }
+  toast(CH_FULL[state.channel] + ' 복사 완료 (' + text.length.toLocaleString() + '자)');
+}
+
+/* ---------- 9. 초기화 · 이벤트 ---------- */
+document.addEventListener('DOMContentLoaded', ()=>{
+  syncProfileChip();
+  renderTopics();
+
+  // 첫 화면: 추천 1순위 글감을 예시 결과로(크레딧 차감 없음) — 사무소 정보는 묻지 않습니다
+  const first = TOPICS.slice().sort((a,b)=>a.rank - b.rank)[0];
+  state.lastSource = {topic:first.topic, field:first.field, data:first};
+  state.lastCtx = makeCtx(first.topic, first.field, first);
+  state.channels = buildAll(state.lastCtx);
+  autoCorrectAll();
+  state.isSample = true;
+  state.busy = false;
+  render();
+
+  // 필터
+  $('#filterRow').addEventListener('click', e=>{
+    const b = e.target.closest('[data-field]'); if(!b) return;
+    state.filter = b.dataset.field;
+    $$('#filterRow .filter').forEach(x=>x.setAttribute('aria-pressed', String(x.dataset.field === state.filter)));
+    renderTopics();
+  });
+
+  // 한 줄 입력
+  $('#onelineForm').addEventListener('submit', e=>{
+    e.preventDefault();
+    generateFromLine($('#onelineInput').value);
+  });
+  $('#exampleRow').addEventListener('click', e=>{
+    const b = e.target.closest('[data-ex]'); if(!b) return;
+    $('#onelineInput').value = b.dataset.ex;
+    generateFromLine(b.dataset.ex);
+  });
+
+  // 채널 탭
+  $('#chTabs').addEventListener('click', e=>{
+    const b = e.target.closest('[data-ch]'); if(!b || state.busy) return;
+    state.channel = b.dataset.ch;
+    render();
+  });
+
+  // 다시 생성
+  $('#regenBtn').addEventListener('click', ()=>{
+    const s = state.lastSource;
+    if(!s) return;
+    runGeneration(makeCtx(s.topic, s.field, s.data), true, s);
+  });
+
+  // 복사 — 사무소 정보가 없으면 먼저 Step 2
+  $('#copyBtn').addEventListener('click', requireProfileThenCopy);
+
+  // 크레딧
+  $('#chargeBtn').addEventListener('click', openModal);
+  $('#closeModal').addEventListener('click', closeModal);
+  $('#overlay').addEventListener('click', e=>{ if(e.target.id === 'overlay') closeModal(); });
+  document.addEventListener('keydown', e=>{
+    if(e.key === 'Escape'){ closeModal(); closeProfile(); closeStep2(); }
+  });
+  $$('[data-buy]').forEach(b=>b.addEventListener('click', ()=>{
+    const n = Number(b.dataset.buy);
+    setCredits(state.credits + n); closeModal();
+    toast(n + '건을 충전했습니다 (데모 — 결제 없음)');
+  }));
+  $$('[data-plan]').forEach(b=>b.addEventListener('click', ()=>{
+    if(b.dataset.plan === 'free'){
+      document.querySelector('.app').scrollIntoView({behavior:'smooth', block:'start'});
+      toast('무료 2건이 남아 있습니다. 카드를 눌러 바로 생성해 보세요.');
+      return;
+    }
+    const n = b.dataset.plan === 'starter' ? 10 : 30;
+    setCredits(state.credits + n);
+    toast(n + '건 충전 완료 (데모 — 결제 없음)');
+  }));
+
+  // 사무소 정보 (Step 2 / 수정)
+  $('#profileChip').addEventListener('click', openProfile);
+  $('#profileSave').addEventListener('click', saveProfileFromForm);
+  $('#profileCancel').addEventListener('click', closeProfile);
+  $('#profileOverlay').addEventListener('click', e=>{ if(e.target.id === 'profileOverlay') closeProfile(); });
+  $('#step2Save').addEventListener('click', saveStep2AndCopy);
+  $('#step2Cancel').addEventListener('click', closeStep2);
+  $('#step2Overlay').addEventListener('click', e=>{ if(e.target.id === 'step2Overlay') closeStep2(); });
+});
+</script>
+</body>
+</html>
